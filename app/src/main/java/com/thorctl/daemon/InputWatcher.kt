@@ -30,6 +30,7 @@ internal class InputWatcher(private val listener: Listener) {
         fun onHomeDown()
         fun onHomeSingle()
         fun onShoulder()
+        fun onTriggerPress()
         fun onHomeLong()
     }
 
@@ -242,6 +243,7 @@ internal class InputWatcher(private val listener: Listener) {
         private var grabTimeout: ScheduledFuture<*>? = null
         private var startKeys: Set<Int> = emptySet()
         private var startAbs = IntArray(ABS_CNT)
+        private val feedbackAxisDown = BooleanArray(2)
         private var hatX = 0
         private var hatY = 0
 
@@ -262,7 +264,7 @@ internal class InputWatcher(private val listener: Listener) {
                 try {
                     FileInputStream(n).use { s ->
                         readEvents(s) { t, c, v ->
-                            track(t, c, v)
+                            if (track(t, c, v) && !aynDown) post { listener.onTriggerPress() }
                             if (t == EV_KEY && c == KEY_HOME) onHome(v)
                             if (t == EV_KEY && v == 1 && (c == BTN_TL || c == BTN_TR)) post { listener.onShoulder() }
                         }
@@ -274,13 +276,23 @@ internal class InputWatcher(private val listener: Listener) {
             }
         }
 
-        private fun track(t: Int, c: Int, v: Int) {
-            synchronized(lock) {
-                when (t) {
-                    EV_KEY -> if (v != 0) keys += c else keys -= c
-                    EV_ABS -> if (c in 0 until ABS_CNT) abs[c] = v
-                }
+        private fun track(t: Int, c: Int, v: Int): Boolean = synchronized(lock) {
+            val side = when {
+                (t == EV_KEY && c == BTN_TL2) || (t == EV_ABS && c == ABS_Z) -> 0
+                (t == EV_KEY && c == BTN_TR2) || (t == EV_ABS && c == ABS_RZ) -> 1
+                else -> -1
             }
+            val key = if (side == 0) BTN_TL2 else BTN_TR2
+            val wasDown = side >= 0 && (feedbackAxisDown[side] || key in keys)
+            when (t) {
+                EV_KEY -> if (v != 0) keys += c else keys -= c
+                EV_ABS -> if (c in 0 until ABS_CNT) abs[c] = v
+            }
+            if (side >= 0 && t == EV_ABS) {
+                val threshold = if (feedbackAxisDown[side]) TRIGGER_OFF else TRIGGER_ON
+                feedbackAxisDown[side] = v >= threshold
+            }
+            owner == Owner.NONE && side >= 0 && !wasDown && (feedbackAxisDown[side] || key in keys)
         }
 
         fun isDown(code: Int): Boolean = synchronized(lock) { code in keys }

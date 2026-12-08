@@ -13,6 +13,8 @@ import java.io.File
 internal class ConfigStore(private val file: File) {
     var fanProfile: String = "smart"
     var adaptiveGpu: Boolean = false
+    @Volatile
+    var triggerHaptics = false
     val customProfiles = ArrayList<FanProfile>()
     var controller: String = Proto.TARGET_FREE
     val controllerLayouts = java.util.concurrent.ConcurrentHashMap<String, String>()
@@ -32,6 +34,7 @@ internal class ConfigStore(private val file: File) {
             val o = JSONObject(file.readText())
             fanProfile = o.optString("fanProfile", fanProfile)
             adaptiveGpu = o.optBoolean("adaptiveGpu", adaptiveGpu)
+            triggerHaptics = o.optBoolean("triggerHaptics", false)
             customProfiles.clear()
             o.optJSONArray("customProfiles")?.let { arr ->
                 for (i in 0 until arr.length()) customProfiles += FanProfile.fromJson(arr.getJSONObject(i))
@@ -78,6 +81,7 @@ internal class ConfigStore(private val file: File) {
             val o = JSONObject().apply {
                 put("fanProfile", fanProfile)
                 put("adaptiveGpu", adaptiveGpu)
+                put("triggerHaptics", triggerHaptics)
                 put("customProfiles", JSONArray().apply { customProfiles.forEach { put(it.toJson()) } })
                 put("controller", controller)
                 put("controllerLayouts", JSONObject().apply {

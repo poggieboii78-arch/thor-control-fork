@@ -19,7 +19,7 @@ This tracks requested work. Features listed here are plans, not claims about the
 
 - [ ] Expand per-game controls into a Steam Deck-style editor with button and axis remapping.
 - [ ] Add touch-game mapping with the stock Thor mapper's useful features. Compare stock behavior first, then implement and test each mapping type on-device.
-- [ ] Add configurable haptic feedback, including subtle feedback when a trigger is pressed. Check the Thor's haptic device capabilities and keep feedback off unless explicitly enabled.
+- [ ] Build and verify the optional L2/R2 vibration toggle on the Thor. The source change uses Android’s short tick and defaults to off.
 - [ ] Merge the CocoonFE Advanced Device Control fix from the user's repository after reviewing its code and license. Investigate screenshot support separately.
 
 - [ ] Make SleepManager detect the lid on this LineageOS setup. Its 0.8.1 code cannot read the ROM's protected input sysfs and device nodes; investigate an Android hall-sensor fallback or a narrowly scoped bridge.

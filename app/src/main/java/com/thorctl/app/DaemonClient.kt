@@ -96,6 +96,9 @@ object DaemonClient {
                 }
                 "hud" -> main.post { onHud?.invoke(o) }
                 "haptic" -> main.post { OverlayController.haptic() }
+                "trigger_haptic" -> main.post {
+                    OverlayController.haptic(android.os.VibrationEffect.EFFECT_TICK)
+                }
                 "recents", "recents_thumb", "recents_key", "recents_close", "home_anim" -> main.post { RecentsController.onEvent(o) }
                 "kb_key" -> main.post { KeyboardController.onControllerKey(o.optString("key")) }
                 // Gamepad mode over Bluetooth: straight to the radio, off the main thread.
@@ -148,6 +151,8 @@ object DaemonClient {
 
     fun setCoolingMode(key: String, mode: String) =
         send(JSONObject().put("cmd", "cooling_mode").put("key", key).put("mode", mode))
+
+    fun setTriggerHaptics(on: Boolean) = send(JSONObject().put("cmd", "trigger_haptics").put("on", on))
 
     fun setAdaptiveGpu(on: Boolean) = send(JSONObject().put("cmd", "adaptive_gpu").put("on", on))
 

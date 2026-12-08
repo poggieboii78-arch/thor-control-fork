@@ -522,6 +522,12 @@ fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Uni
             DaemonClient.setController(Proto.TARGET_BOTTOM)
         }
         Spacer(Modifier.height(20.dp))
+        SwitchTile(
+            Icons.Rounded.Gamepad, "Trigger vibration",
+            "A short vibration when you pull L2 or R2",
+            state?.triggerHaptics == true, enabled,
+        ) { DaemonClient.setTriggerHaptics(it) }
+        Spacer(Modifier.height(20.dp))
         Text("Game controls", style = MaterialTheme.typography.titleSmall, color = qs.text)
         Spacer(Modifier.height(8.dp))
         Text(

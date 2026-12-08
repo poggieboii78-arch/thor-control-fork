@@ -68,6 +68,7 @@ internal class Daemon : InputWatcher.Listener {
     /** Thor Keyboard is on screen: L1 / R1 act as its shift key. */
     @Volatile
     private var keyboardVisible = false
+    @Volatile
     private var lastInteractive = true
     private var tickCount = 0L
     private var controllerApp = ""
@@ -281,6 +282,12 @@ internal class Daemon : InputWatcher.Listener {
         return if (d < 0 || (d == displays.bottomId && !displays.bottomOn)) displays.topId else d
     }
 
+    override fun onTriggerPress() {
+        if (cfg.triggerHaptics && lastInteractive) {
+            server.broadcast(JSONObject().put("ev", "trigger_haptic").toString())
+        }
+    }
+
     override fun onShoulder() {
         if (keyboardVisible) server.broadcast("""{"ev":"kb_key","key":"shift"}""")
     }
@@ -435,6 +442,7 @@ internal class Daemon : InputWatcher.Listener {
         currentTriggers = controllerProfiles.currentTriggers,
         adaptiveGpu = cfg.adaptiveGpu,
         gpuFloor = gpuScaler.currentFloor,
+        triggerHaptics = cfg.triggerHaptics,
     )
 
     private fun recentControllerApps(): List<String> = try {
@@ -592,6 +600,10 @@ internal class Daemon : InputWatcher.Listener {
                             game.boosted && (game.options.cpu || game.options.gpu))
                         saveSoon()
                     }
+                }
+                "trigger_haptics" -> {
+                    cfg.triggerHaptics = cmd.getBoolean("on")
+                    saveSoon()
                 }
                 "keep_accessibility" -> {
                     cfg.keepAccessibility = cmd.getBoolean("on")
