@@ -22,4 +22,4 @@ This tracks requested work. Features listed here are plans, not claims about the
 
 - [ ] Consider a modular bottom-screen menu if the control editor makes the current layout hard to navigate. This is optional.
 
-The source changes on `main` are unbuilt and untested on-device until a compatible module zip is built and installed.
+The source on `main` builds in GitHub Actions, but the test artifact's APK signature differs from the module installed on the Thor. The updated module remains untested on-device until signing compatibility or a tested migration path is resolved.

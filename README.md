@@ -34,7 +34,7 @@ Requires an AYN Thor with LineageOS 24, Magisk, and a compatible signed build. B
 
 This produces `out/ThorControl-magisk.zip`. Install it from **Magisk → Modules → Install from storage**, then reboot. The AYN button opens the menu. Thor Keyboard can be selected in Android keyboard settings. The module keeps its settings in `/data/adb/thorctl/config.json`.
 
-A locally built zip may use a different APK signing key from an installed release. Check signature compatibility before replacing an existing installation. No tested release zip is provided by this README.
+The [GitHub Actions build](.github/workflows/build-module.yml) produces a downloadable Magisk zip as a workflow artifact. It is a **test build**, not an install-ready update: CI currently falls back to a temporary debug signing key. The first successful build's APK certificate did not match the Thor-Control APK already installed on the test device. Do not replace an existing installation until a compatible signing key or a tested migration path is available.
 
 To remove the fork, disable or remove it in Magisk and reboot. The module restores saved fan trips, clock settings, controller overrides, and stopped services as it exits.
 
@@ -55,7 +55,7 @@ See [How it works](docs/HOW-IT-WORKS.md) for implementation details inherited fr
 
 ## Status and risk
 
-This fork changes hardware controls and system behavior with root privileges. **Use it at your own risk**, keep a way to disable the module from Magisk/recovery, and test changes before relying on them. The new fork changes have had source and shell checks but **have not yet been built or installed as a zip** in this workspace because JDK/Android SDK are unavailable here.
+This fork changes hardware controls and system behavior with root privileges. **Use it at your own risk**, keep a way to disable the module from Magisk/recovery, and test changes before relying on them. The current source builds and its zip passes an archive check in GitHub Actions. It has **not been installed or tested on-device** as an updated module.
 
 Development and analysis of this fork were assisted by **OpenAI Codex and other LLM tools**. Code, behavior, and device safety still require human review and real-device testing.
 
