@@ -10,4 +10,12 @@ The [LineageOS Thor fan issue](https://github.com/LineageOS/issues/issues/816) s
 
 When USB power is present, keep the 43/45°C USB override. While unplugged, begin its mild override at 48°C and stronger override at 52°C. The connector always requests full fan at 60°C, and the existing 90°C CPU/GPU safety response remains. This change is reversible with a module update or by selecting Auto, which leaves fan control to the kernel.
 
-This change has **not** been built or tested on-device. A demanding game run is still needed before changing CPU clock behavior: the checked idle CPU frequency floors were 672 MHz on policy0 and 864 MHz on policy7, not maximum-locked. No CPU frequency change is proposed from the idle reading alone.
+This change has **not** been built or tested on-device. The checked idle CPU frequency floors were 672 MHz on policy0 and 864 MHz on policy7, not maximum-locked. No CPU frequency change is proposed from the idle reading alone.
+
+## DMC3 running in ARMSX2 Nightly
+
+On 2026-12-08, DMC3 was active on the top screen with the Thor unplugged, battery discharging, and Quiet selected. Six samples over roughly 50 seconds showed CPU fan-bound sensors at 49.9–53.1°C, GPU sensors at 47.3–49.3°C, and USB sensor at 44.1–44.6°C. The fan stayed at PWM 51/255. A follow-up reading about two minutes after the first sample showed CPU 55.1°C, GPU 50.5°C, USB 44.9°C, and the same PWM 51. The battery temperature was 28.0°C. Battery current varied from about 0.9 to 1.4 A discharge, so those spot readings do not establish average drain.
+
+Game mode's CPU and GPU boosts were disabled. The GPU clock was 220 MHz with a 124.8–680 MHz allowed range; CPU policy0 had a 672 MHz floor, policy3 a 1.536 GHz floor, and policy7 an 864 MHz floor. The higher policy3 floor may come from the vendor performance service; this sample does not establish that it is a bug or that lowering it would help without affecting gameplay. No CPU clock change is planned from these readings.
+
+At 55°C, Quiet's CPU/GPU curve may still request the fan's minimum spinning PWM of 40 even after the unplugged USB override is raised. The pending change is expected to remove the forced PWM 51 at these USB temperatures, but the sound reduction must be checked on the actual device after a later build. It is not a promise of a silent fan during DMC3.

@@ -10,8 +10,8 @@ This tracks requested work. Features listed here are plans, not claims about the
 
 ## 2. Heat and fan noise
 
-- [ ] Measure temperatures, GPU/CPU clocks, fan PWM, and battery drain in idle and demanding games on this Thor.
-- [ ] Check whether Quiet's fan curve is being overridden, whether its measured noise is reasonable, and whether the GPU scaling option reduces heat without hurting games.
+- [x] Measure idle and DMC3 temperatures, GPU/CPU clocks, fan PWM, and spot battery current; record the readings in [thermal findings](THERMAL_FINDINGS.md).
+- [ ] Check the pending Quiet fan change on-device, including its sound at PWM 40 versus 51, and whether GPU scaling reduces heat without hurting games.
 - [ ] Make only measured, reversible thermal changes to the Magisk module; retain the full-speed safety response.
 
 ## 3. Remaining controller and device features
