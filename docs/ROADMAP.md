@@ -4,7 +4,7 @@ This tracks requested work. Features listed here are plans, not claims about the
 
 ## 1. Emulator compatibility
 
-- [ ] Test fork.5's file-launch detector in the menu with ARMSX2, AzaharPlus, Eden Nightly/Duo, and WatermelonDS. Android task URIs were verified for the first four; WatermelonDS still needs a game launch check. Keep app defaults when no reliable game ID is exposed.
+- [ ] Review each emulator's source or documented frontend contract first; then test fork.5's menu matching with ARMSX2, AzaharPlus, Eden Nightly/Duo, and WatermelonDS. Android task URIs were verified for the first four. WatermelonDS documents external ROM intents; in-app launches may expose no task URI. Keep app defaults when no reliable game ID is exposed.
 - [ ] Detect in-emulator game switches where an emulator exposes a reliable active title. Show the detected title clearly so a stale launch URI is visible.
 - [x] Add a clear way to reset a game's or app's saved layout and trigger choices (built in fork.5; menu check still needed).
 

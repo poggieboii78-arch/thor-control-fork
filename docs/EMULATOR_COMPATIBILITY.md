@@ -13,6 +13,8 @@ Thor-Control identifies a game when a supported emulator's Android task includes
 
 The installed Eden Nightly and Eden Duo manifests both expose a `VIEW` entry point for `content://` game files. WatermelonDS exposes a `LAUNCH_ROM` activity and its source accepts intent data, `uri`, or `PATH`. Those paths still need a real game launch check on this Thor.
 
+Source review confirms the important limit: [melonDS documents](https://github.com/rafaelvcaetano/melonDS-android#integration-with-third-party-frontends) its external `EmulatorActivity` ROM URI contract, but [internal launches pass a resolved Rom object directly](https://github.com/rafaelvcaetano/melonDS-android/pull/1648). Android task metadata can identify externally launched files; it may have no current game URI after an in-app library launch. ADB can validate the installed build, but should not be the first way to discover a documented launch contract.
+
 ## Conditional file-launch support in fork.5
 
 These are package and file-format matches, not a claim that every emulator build or launch path has been tested. The installed packages from the user's Obtainium list are in **bold**.
