@@ -16,3 +16,26 @@ if [ -f "$G" ]; then
   done < "$G"
   rm -f "$G"
 fi
+
+# Restore the user's LineageOS controller settings after a daemon crash or module removal.
+C=/dev/thorctl/controller.orig
+if [ -f "$C" ]; then
+  while read -r path value; do
+    case "$path" in
+      /sys/class/moorechip-joystick/joystick/layout|/sys/class/moorechip-joystick/joystick/triggers)
+        [ -n "$value" ] && echo "$value" > "$path"
+        ;;
+    esac
+  done < "$C"
+  rm -f "$C"
+fi
+
+# Restore the GPU minimum clock if adaptive scaling was active when the daemon stopped.
+P=/dev/thorctl/gpu-floor.orig
+if [ -f "$P" ]; then
+  value=$(cat "$P")
+  case "$value" in
+    ''|*[!0-9]*) ;;
+    *) echo "$value" > /sys/class/kgsl/kgsl-3d0/min_pwrlevel && rm -f "$P" ;;
+  esac
+fi

@@ -492,6 +492,8 @@ private fun Swatch(rgb: Int, selected: Boolean, enabled: Boolean, onClick: () ->
 @Composable
 fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Unit) {
     val cs = MaterialTheme.colorScheme
+    val enabled = state != null
+    val context = LocalContext.current
     val cur = state?.controller ?: Proto.TARGET_FREE
     val gp = state?.gamepad
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(PagePadding)) {
@@ -518,6 +520,62 @@ fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Uni
         OptionTile(Icons.Rounded.VerticalAlignBottom, "Bottom screen", "Always control the app on the bottom screen", cur == Proto.TARGET_BOTTOM) {
             DaemonClient.setController(Proto.TARGET_BOTTOM)
         }
+        Spacer(Modifier.height(20.dp))
+        Text("Controller per app", style = MaterialTheme.typography.titleSmall, color = cs.primary)
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "Open a game, then choose its button layout and trigger mode here. Saved choices apply automatically, even with game mode off.",
+            style = MaterialTheme.typography.bodySmall,
+            color = cs.onSurfaceVariant,
+        )
+        var chosenPkg by remember { mutableStateOf("") }
+        val selectedPkg = chosenPkg.ifEmpty { state?.controllerApp.orEmpty() }
+        val apps = state?.controllerApps.orEmpty()
+        if (apps.isEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Text("Open a game to add a controller rule.", color = cs.onSurfaceVariant)
+        } else {
+            apps.forEach { pkg ->
+                val appName = rememberAppLabel(pkg)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = selectedPkg == pkg, onClick = { chosenPkg = pkg })
+                    Text(appName, Modifier.clickable { chosenPkg = pkg }.weight(1f), maxLines = 1)
+                }
+            }
+        }
+        if (selectedPkg.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Text("Button layout for ${rememberAppLabel(selectedPkg)}", style = MaterialTheme.typography.labelLarge)
+            Spacer(Modifier.height(6.dp))
+            val layouts = listOf("" to "Unchanged", "xbox" to "Xbox", "nintendo" to "Nintendo")
+            ConnectedChoice(layouts.map { it.second }, layouts.indexOfFirst { it.first == (state?.controllerLayouts?.get(selectedPkg) ?: "") }, enabled) {
+                DaemonClient.setControllerProfile(selectedPkg, "layout", layouts[it].first)
+            }
+            Spacer(Modifier.height(12.dp))
+            Text("Triggers", style = MaterialTheme.typography.labelLarge)
+            Spacer(Modifier.height(6.dp))
+            Text("Both sends analog values and button presses. Try it when a game ignores L2 or R2.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+            Spacer(Modifier.height(6.dp))
+            val triggerChoices = listOf("" to "Unchanged", "both" to "Both", "analog" to "Analog", "digital" to "Digital")
+            triggerChoices.chunked(2).forEach { choices ->
+                ConnectedChoice(choices.map { it.second }, choices.indexOfFirst { it.first == (state?.triggerModes?.get(selectedPkg) ?: "") }, enabled) {
+                    DaemonClient.setControllerProfile(selectedPkg, "triggers", choices[it].first)
+                }
+                Spacer(Modifier.height(6.dp))
+            }
+            Text(
+                "Current system setting: ${state?.currentLayout.orEmpty()} buttons · ${state?.currentTriggers.orEmpty()} triggers",
+                style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        OutlinedButton(onClick = {
+            try {
+                context.startActivity(android.content.Intent().setClassName(
+                    "org.lineageos.settings.ayn", "org.lineageos.settings.ayn.AynSettingsActivity"
+                ))
+            } catch (_: Exception) { /* AynParts is optional on other ROMs. */ }
+        }) { Text("Open LineageOS controller settings") }
         Spacer(Modifier.height(16.dp))
         ShortcutList()
     }
@@ -770,6 +828,19 @@ fun GamePage(state: DaemonState?, stats: Stats?, onBack: () -> Unit) {
         StatusTile(Icons.Rounded.RocketLaunch, title, desc, active = g.enabled && g.pkg.isNotEmpty())
 
         Spacer(Modifier.height(16.dp))
+        Text("Heat and battery", style = MaterialTheme.typography.titleSmall, color = cs.primary)
+        Spacer(Modifier.height(8.dp))
+        SwitchTile(
+            Icons.Rounded.DeveloperBoard, "Allow GPU to scale",
+            "Releases a forced maximum GPU clock when Game mode is not boosting. The GPU can still speed up when needed.",
+            state?.adaptiveGpu == true, enabled,
+        ) { DaemonClient.setAdaptiveGpu(it) }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "GPU floor: ${state?.gpuFloor?.takeIf { it >= 0 }?.let { "level $it" } ?: "unknown"}",
+            style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(16.dp))
         Text("While a game runs", style = MaterialTheme.typography.titleSmall, color = cs.primary)
         Spacer(Modifier.height(8.dp))
         SwitchTile(
@@ -794,9 +865,12 @@ fun GamePage(state: DaemonState?, stats: Stats?, onBack: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         Text("Fan while gaming", style = MaterialTheme.typography.titleSmall, color = cs.primary)
         Spacer(Modifier.height(8.dp))
-        val fanIds = listOf("", "sport", "max")
-        ConnectedChoice(listOf("Unchanged", "Sport", "Max"), selected = fanIds.indexOf(o.fan).coerceAtLeast(0), enabled = enabled) {
-            DaemonClient.setGameOptions(o.copy(fan = fanIds[it]))
+        val fanChoices = listOf("" to "Unchanged", "quiet" to "Quiet", "smart" to "Smart", "sport" to "Sport", "max" to "Max")
+        fanChoices.chunked(3).forEachIndexed { row, choices ->
+            if (row > 0) Spacer(Modifier.height(8.dp))
+            ConnectedChoice(choices.map { it.second }, selected = choices.indexOfFirst { it.first == o.fan }, enabled = enabled) {
+                DaemonClient.setGameOptions(o.copy(fan = choices[it].first))
+            }
         }
         Spacer(Modifier.height(12.dp))
         Text(
@@ -804,6 +878,7 @@ fun GamePage(state: DaemonState?, stats: Stats?, onBack: () -> Unit) {
             style = MaterialTheme.typography.bodySmall,
             color = cs.onSurfaceVariant,
         )
+
     }
 }
 

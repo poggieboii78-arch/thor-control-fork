@@ -22,6 +22,8 @@ internal class Daemon : InputWatcher.Listener {
     private val leds = LedController()
     private val displays = DisplayController()
     private val router = InputRouter(displays)
+    private val controllerProfiles = ControllerProfiles()
+    private val gpuScaler = GpuScaler()
     private val stats = StatsCollector(fan)
     private val server = SocketServer(::isAllowedUid, ::handle)
     private val input = InputWatcher(this)
@@ -67,6 +69,7 @@ internal class Daemon : InputWatcher.Listener {
     private var keyboardVisible = false
     private var lastInteractive = true
     private var tickCount = 0L
+    private var controllerApp = ""
     private var saveTask: ScheduledFuture<*>? = null
 
     fun run() {
@@ -75,6 +78,7 @@ internal class Daemon : InputWatcher.Listener {
             Thread.sleep(1000)
         }
         cfg.load()
+        controllerProfiles.init()
         displays.refresh()
         game.init(cfg.gameOptions)
         gamepad.init(cfg.gamepadTransport, cfg.gamepadScreensOff)
@@ -134,6 +138,8 @@ internal class Daemon : InputWatcher.Listener {
         if (recents.isOpen && (!interactive || !server.hasClients)) recents.close()
         if (!server.hasClients) keyboardVisible = false
         game.tick(interactive)
+        gpuScaler.tick(cfg.adaptiveGpu, game.boosted)
+        updateControllerProfile()
         gamepad.tick()
         if (tickCount % 5 == 0L) {
             val before = displays.bottomId
@@ -144,6 +150,24 @@ internal class Daemon : InputWatcher.Listener {
         if (tickCount % 15 == 2L) keepServicesStopped()
         if (tickCount % 10 == 4L && !recents.isOpen) recents.maybeCaptureHome(interactive)
         if (tickCount % 5 == 3L) checkModuleFlags()
+    }
+
+    @Synchronized
+    private fun updateControllerProfile() {
+        val pkg = try {
+            val focusedId = SystemServices.focusedDisplayId()
+            val focused = if (focusedId >= 0) SystemServices.topAppTask(focusedId)?.pkg else null
+            val top = SystemServices.topAppTask(displays.topId)?.pkg
+            if (focused != null && focused != Proto.PACKAGE) focused
+            else if (top != null && top != Proto.PACKAGE) top
+            else SystemServices.topAppTask(displays.bottomId)?.pkg?.takeIf { it != Proto.PACKAGE }
+        } catch (_: Throwable) {
+            null
+        }
+        val appChanged = controllerApp != pkg.orEmpty()
+        controllerApp = pkg.orEmpty()
+        val ruleChanged = controllerProfiles.tick(pkg, cfg.controllerLayouts, cfg.triggerModes)
+        if (appChanged || ruleChanged) broadcastState()
     }
 
     /**
@@ -164,6 +188,8 @@ internal class Daemon : InputWatcher.Listener {
         if (File("$MODULE_DIR/disable").exists() || File("$MODULE_DIR/remove").exists()) {
             logi("module disabled or removed, exiting")
             game.setEnabled(false)
+            controllerProfiles.shutdown()
+            gpuScaler.restore()
             gamepad.shutdown()
             kotlin.system.exitProcess(0)
         }
@@ -383,7 +409,22 @@ internal class Daemon : InputWatcher.Listener {
         fanOverride = game.fanOverride.orEmpty(),
         game = game.state(),
         gamepad = gamepad.state,
+        controllerApp = controllerApp,
+        controllerApps = (listOf(controllerApp) + cfg.controllerLayouts.keys + cfg.triggerModes.keys + recentControllerApps())
+            .filter { it.isNotEmpty() && it != Proto.PACKAGE }.distinct(),
+        controllerLayouts = cfg.controllerLayouts.toMap(),
+        triggerModes = cfg.triggerModes.toMap(),
+        currentLayout = controllerProfiles.currentLayout,
+        currentTriggers = controllerProfiles.currentTriggers,
+        adaptiveGpu = cfg.adaptiveGpu,
+        gpuFloor = gpuScaler.currentFloor,
     )
+
+    private fun recentControllerApps(): List<String> = try {
+        SystemServices.recentTasks(20).map { it.pkg }
+    } catch (_: Throwable) {
+        emptyList()
+    }
 
     private fun broadcastState() {
         server.broadcast(state().toJson().toString())
@@ -391,7 +432,7 @@ internal class Daemon : InputWatcher.Listener {
 
     private fun saveSoon() {
         saveTask?.cancel(false)
-        saveTask = sched.schedule({ cfg.save() }, 400, TimeUnit.MILLISECONDS)
+        saveTask = sched.schedule({ synchronized(this) { cfg.save() } }, 400, TimeUnit.MILLISECONDS)
     }
 
     private fun handle(client: SocketServer.Client, cmd: JSONObject) {
@@ -496,6 +537,33 @@ internal class Daemon : InputWatcher.Listener {
                     game.setOptions(cfg.gameOptions)
                     saveSoon()
                     fanTick()
+                }
+                "adaptive_gpu" -> {
+                    cfg.adaptiveGpu = cmd.optBoolean("on")
+                    gpuScaler.tick(cfg.adaptiveGpu, game.boosted)
+                    saveSoon()
+                }
+                "controller_profile" -> {
+                    val pkg = cmd.optString("pkg")
+                    val kind = cmd.optString("kind")
+                    val value = cmd.optString("value")
+                    if (pkg.isNotBlank() && pkg != Proto.PACKAGE && pkg.none { it.isWhitespace() }) {
+                        val rules = when (kind) {
+                            "layout" -> cfg.controllerLayouts
+                            "triggers" -> cfg.triggerModes
+                            else -> null
+                        }
+                        val allowed = when (kind) {
+                            "layout" -> listOf("", "xbox", "nintendo")
+                            "triggers" -> listOf("", "both", "analog", "digital")
+                            else -> emptyList()
+                        }
+                        if (rules != null && value in allowed) {
+                            if (value.isEmpty()) rules.remove(pkg) else rules[pkg] = value
+                            controllerProfiles.tick(controllerApp.ifEmpty { null }, cfg.controllerLayouts, cfg.triggerModes)
+                            saveSoon()
+                        }
+                    }
                 }
                 "keep_accessibility" -> {
                     cfg.keepAccessibility = cmd.getBoolean("on")

@@ -139,9 +139,9 @@ data class GameOptions(
     /** Close other apps when the game starts and keep background apps closed while it runs. */
     val closeApps: Boolean = true,
     /** Hold every CPU core online at its top frequency. */
-    val cpu: Boolean = true,
+    val cpu: Boolean = false,
     /** Hold the GPU at its top frequency. */
-    val gpu: Boolean = true,
+    val gpu: Boolean = false,
     /** Fan profile while boosting; empty keeps the selected profile. */
     val fan: String = "sport",
     /** Turn the bottom screen off while the game is in front (the launcher there then frees its memory). */
@@ -421,6 +421,14 @@ data class DaemonState(
     val fanOverride: String = "",
     val game: GameState = GameState(),
     val gamepad: GamepadState = GamepadState(),
+    val controllerApp: String = "",
+    val controllerApps: List<String> = emptyList(),
+    val controllerLayouts: Map<String, String> = emptyMap(),
+    val triggerModes: Map<String, String> = emptyMap(),
+    val currentLayout: String = "",
+    val currentTriggers: String = "",
+    val adaptiveGpu: Boolean = false,
+    val gpuFloor: Int = -1,
 ) {
     val activeProfile: FanProfile
         get() = profiles.firstOrNull { it.id == fanProfile } ?: FanProfile.BUILTINS.first()
@@ -444,6 +452,14 @@ data class DaemonState(
         put("fanOverride", fanOverride)
         put("game", game.toJson())
         put("gamepad", gamepad.toJson())
+        put("controllerApp", controllerApp)
+        put("controllerApps", JSONArray(controllerApps))
+        put("controllerLayouts", JSONObject(controllerLayouts))
+        put("triggerModes", JSONObject(triggerModes))
+        put("currentLayout", currentLayout)
+        put("currentTriggers", currentTriggers)
+        put("adaptiveGpu", adaptiveGpu)
+        put("gpuFloor", gpuFloor)
     }
 
     companion object {
@@ -463,6 +479,20 @@ data class DaemonState(
                 fanOverride = o.optString("fanOverride"),
                 game = GameState.fromJson(o.optJSONObject("game")),
                 gamepad = GamepadState.fromJson(o.optJSONObject("gamepad")),
+                controllerApp = o.optString("controllerApp"),
+                controllerApps = o.optJSONArray("controllerApps")?.let { a ->
+                    (0 until a.length()).map { a.optString(it) }
+                } ?: emptyList(),
+                controllerLayouts = o.optJSONObject("controllerLayouts")?.let { a ->
+                    a.keys().asSequence().associateWith { a.optString(it) }
+                } ?: emptyMap(),
+                triggerModes = o.optJSONObject("triggerModes")?.let { a ->
+                    a.keys().asSequence().associateWith { a.optString(it) }
+                } ?: emptyMap(),
+                currentLayout = o.optString("currentLayout"),
+                currentTriggers = o.optString("currentTriggers"),
+                adaptiveGpu = o.optBoolean("adaptiveGpu", false),
+                gpuFloor = o.optInt("gpuFloor", -1),
             )
         }
     }

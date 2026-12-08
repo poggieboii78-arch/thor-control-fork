@@ -12,8 +12,11 @@ import java.io.File
 /** Persistent daemon settings in /data/adb/thorctl/config.json (root-only directory). */
 internal class ConfigStore(private val file: File) {
     var fanProfile: String = "smart"
+    var adaptiveGpu: Boolean = false
     val customProfiles = ArrayList<FanProfile>()
     var controller: String = Proto.TARGET_FREE
+    val controllerLayouts = java.util.concurrent.ConcurrentHashMap<String, String>()
+    val triggerModes = java.util.concurrent.ConcurrentHashMap<String, String>()
     var leds: LedState = LedState()
     var keepAccessibility: Boolean = true
     var gameOptions: GameOptions = GameOptions()
@@ -27,11 +30,26 @@ internal class ConfigStore(private val file: File) {
             if (!file.exists()) return
             val o = JSONObject(file.readText())
             fanProfile = o.optString("fanProfile", fanProfile)
+            adaptiveGpu = o.optBoolean("adaptiveGpu", adaptiveGpu)
             customProfiles.clear()
             o.optJSONArray("customProfiles")?.let { arr ->
                 for (i in 0 until arr.length()) customProfiles += FanProfile.fromJson(arr.getJSONObject(i))
             }
             controller = o.optString("controller", controller)
+            controllerLayouts.clear()
+            o.optJSONObject("controllerLayouts")?.let { layouts ->
+                for (key in layouts.keys()) {
+                    val style = layouts.optString(key)
+                    if (style == "xbox" || style == "nintendo") controllerLayouts[key] = style
+                }
+            }
+            triggerModes.clear()
+            o.optJSONObject("triggerModes")?.let { modes ->
+                for (key in modes.keys()) {
+                    val mode = modes.optString(key)
+                    if (mode in listOf("both", "analog", "digital")) triggerModes[key] = mode
+                }
+            }
             leds = LedState.fromJson(o.optJSONObject("leds"))
             keepAccessibility = o.optBoolean("keepAccessibility", true)
             gameOptions = GameOptions.fromJson(o.optJSONObject("gameOptions"))
@@ -51,8 +69,15 @@ internal class ConfigStore(private val file: File) {
             file.parentFile?.mkdirs()
             val o = JSONObject().apply {
                 put("fanProfile", fanProfile)
+                put("adaptiveGpu", adaptiveGpu)
                 put("customProfiles", JSONArray().apply { customProfiles.forEach { put(it.toJson()) } })
                 put("controller", controller)
+                put("controllerLayouts", JSONObject().apply {
+                    controllerLayouts.forEach { (pkg, style) -> put(pkg, style) }
+                })
+                put("triggerModes", JSONObject().apply {
+                    triggerModes.forEach { (pkg, mode) -> put(pkg, mode) }
+                })
                 put("leds", leds.toJson())
                 put("keepAccessibility", keepAccessibility)
                 put("gameOptions", gameOptions.toJson())

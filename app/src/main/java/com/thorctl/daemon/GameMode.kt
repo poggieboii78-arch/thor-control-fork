@@ -319,7 +319,7 @@ internal class GameMode(
     /** Lowest allowed GPU power level = highest allowed one (level 0 is the top clock). */
     private val gpuKnobs: List<Knob> by lazy {
         val k = "/sys/class/kgsl/kgsl-3d0"
-        if (File("$k/min_pwrlevel").exists()) listOf(Knob("$k/min_pwrlevel", Sys.read("$k/max_pwrlevel") ?: "0")) else emptyList()
+        if (File("$k/min_pwrlevel").exists()) listOf(Knob("$k/min_pwrlevel", "0")) else emptyList()
     }
 
     /**
