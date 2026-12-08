@@ -1,6 +1,6 @@
 # thor-control-fork
 
-A community fork of [timklop/thor-control](https://github.com/timklop/thor-control) for the AYN Thor on LineageOS 24 (Android 17). It is a **Magisk module**: the zip installs a root daemon and a system APK that draws the bottom-screen menu. This fork is experimental and is not affiliated with AYN, LineageOS, or the upstream project.
+A single Magisk module that brings the AYN Thor on LineageOS closer to stock, fixes bugs, and adds optional controls. Based on [timklop/thor-control](https://github.com/timklop/thor-control) for the AYN Thor on LineageOS 24 (Android 17). It is a **Magisk module**: the zip installs a root daemon and a system APK that draws the bottom-screen menu. This fork is experimental and is not affiliated with AYN, LineageOS, or the upstream project.
 
 ## What it does
 
@@ -74,3 +74,9 @@ Development and analysis of this fork were assisted by **OpenAI Codex and other 
 - **[poggieboii78-arch](https://github.com/poggieboii78-arch)** maintains this fork and supplied the device testing, bug reports, and feature direction.
 - **[LineageOS android_hardware_ayn](https://github.com/LineageOS/android_hardware_ayn)** provides the AYN controller layout, trigger, and calibration interface used by the per-app controls.
 - **OpenAI Codex/LLM-assisted development** helped research and implement the fork changes. These tools are not the upstream author or a substitute for testing.
+
+## CocoonFE on LineageOS
+
+The release bundles the XSU shim for Cocoon's Enhanced Device Access. Magisk handles root authorization. Disable a standalone Cocoon XSU module before rebooting with Thor-Control as the sole provider.
+
+The Cocoon 3.12 Home thumbnail uses an optional locally patched helper. If you have the tested patched DEX, run `tools/package-cocoon-preview.sh release.zip helper-patched.dex personal.zip` to put it in the same installable Magisk ZIP. The release does not distribute the patched DEX. See the [preview findings](docs/COCOON_HOME_PREVIEW.md).

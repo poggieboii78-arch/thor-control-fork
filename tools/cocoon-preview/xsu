@@ -1,0 +1,25 @@
+#!/system/bin/sh
+[ "$#" -eq 1 ] || exit 2
+prefix="/system/bin/sh '"
+op=unknown
+case "$1" in
+  "$prefix"*"'" )
+    dispatcher=${1#"$prefix"}
+    dispatcher=${dispatcher%"'"}
+    if printf '%s\n' "$dispatcher" | grep -qxE '/data/user/0/rip\.moth\.cocoonshell/no_backup/enhanced-access/request-[a-f0-9-]{36}/dispatch-[a-f0-9-]{36}\.sh'; then
+      op=$(sed -nE 's/.*"op"[[:space:]]*:[[:space:]]*"([a-z_]{1,32})".*/\1/p' "${dispatcher%/*}/request.json" 2>/dev/null | head -1)
+    fi
+    ;;
+esac
+route=original
+if [ "$op" = frame ]; then
+  route=preview
+  dir=/product/etc/thorctl-cocoon
+  original=/data/user/0/rip.moth.cocoonshell/code_cache/ayn-helper-e7a433adc75f649d63d6e5c8b11971e34567625fa93396b952cb6d54c92b2d98.dex
+  /product/bin/su -c "/system/bin/sh '$dir/route-preview.sh' '$original' '$dir/helper-patched.dex' '$dispatcher'"
+else
+  /product/bin/su -c "$1"
+fi
+status=$?
+/system/bin/log -t CocoonXsuTrace "route=$route op=${op:-unknown} exit=$status"
+exit "$status"
