@@ -1,6 +1,9 @@
 # thor-control-fork roadmap
 
 This tracks requested work. Features listed here are plans, not claims about the current module.
+## Next session
+
+- [ ] Fix frame rate mode selection on LineageOS. The selected mode appears to stay at 120 FPS. Check whether the display remains at 120 Hz, the FPS readout stays at 120, or both. Verify each supported mode on the Thor and check whether it persists after reboot.
 
 ## 1. Emulator compatibility
 
