@@ -1,0 +1,43 @@
+name: Build Magisk module
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager 'platforms;android-37' 'build-tools;36.0.0'
+
+      - name: Build module
+        run: ./build-module.sh
+
+      - name: Verify archive
+        run: |
+          test -s out/ThorControl-magisk.zip
+          unzip -t out/ThorControl-magisk.zip
+          sha256sum out/ThorControl-magisk.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thor-control-fork-magisk
+          path: out/ThorControl-magisk.zip
+          if-no-files-found: error
+          retention-days: 7
