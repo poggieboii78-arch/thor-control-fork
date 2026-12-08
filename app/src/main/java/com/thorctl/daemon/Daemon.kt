@@ -586,7 +586,7 @@ internal class Daemon : InputWatcher.Listener {
                     val key = cmd.optString("key")
                     val mode = cmd.optString("mode")
                     if (key.isNotBlank() && key != Proto.PACKAGE && key.none { it.isWhitespace() } &&
-                        mode in listOf("", "off", "mild", "strong")) {
+                        mode in listOf("", "off", "mild", "strong", "cpu_mild", "cpu_strong", "gpu_mild", "gpu_strong")) {
                         if (mode.isEmpty()) cfg.coolingModes.remove(key) else cfg.coolingModes[key] = mode
                         thermalLimiter.tick(controllerApp.ifEmpty { null }, controllerGame.ifEmpty { null }, cfg.coolingModes,
                             game.boosted && (game.options.cpu || game.options.gpu))

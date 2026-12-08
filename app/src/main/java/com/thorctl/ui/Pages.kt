@@ -625,10 +625,15 @@ fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Uni
             Spacer(Modifier.height(12.dp))
             Text("Cooling", style = MaterialTheme.typography.labelLarge, color = qs.text)
             Spacer(Modifier.height(6.dp))
-            Text("Lower CPU and GPU clock ceilings for this game. It may run slower. Fan safety and system thermal limits stay active.",
+            Text("Lower CPU or GPU clock ceilings for this game. It may run slower. Fan safety and system thermal limits stay active.",
                 style = MaterialTheme.typography.bodySmall, color = qs.textSecondary)
             Spacer(Modifier.height(6.dp))
-            val coolingChoices = listOf("" to inheritLabel, "off" to "Off", "mild" to "Mild", "strong" to "Strong")
+            val coolingChoices = listOf(
+                "" to inheritLabel, "off" to "Off",
+                "cpu_mild" to "CPU Mild", "cpu_strong" to "CPU Strong",
+                "gpu_mild" to "GPU Mild", "gpu_strong" to "GPU Strong",
+                "mild" to "Both Mild", "strong" to "Both Strong",
+            )
             coolingChoices.chunked(2).forEach { choices ->
                 ConnectedChoice(choices.map { it.second }, choices.indexOfFirst { it.first == (state?.coolingModes?.get(selectedKey) ?: "") }, enabled) {
                     DaemonClient.setCoolingMode(selectedKey, choices[it].first)

@@ -12,7 +12,7 @@ This tracks requested work. Features listed here are plans, not claims about the
 
 - [x] Measure idle, DMC3, Kirby, Mario, and BOTW temperatures, GPU/CPU clocks, fan PWM, and spot battery current; record the readings in [thermal findings](THERMAL_FINDINGS.md).
 - [ ] Check the pending Quiet fan change on-device, including its sound at PWM 40 versus 51, and whether GPU scaling reduces heat without hurting games.
-- [ ] Build and test the pending per-game Mild/Strong underclock choices, compare BOTW temperature and frame rate, and verify clock restoration. The source change is off by default; the full-speed fan response remains.
+- [ ] Build and test the pending per-game CPU/GPU/Both Mild/Strong underclock choices, compare BOTW temperature and frame rate, and verify clock restoration. The source change is off by default; the full-speed fan response remains.
 
 ## 3. Remaining controller and device features
 

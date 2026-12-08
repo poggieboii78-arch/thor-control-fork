@@ -17,8 +17,8 @@ internal class ThermalLimiter {
     fun tick(pkg: String?, gameKey: String?, rules: Map<String, String>, gameBoosted: Boolean) {
         val mode = if (gameBoosted) "" else gameKey?.let { rules[it] } ?: pkg?.let { rules[it] } ?: ""
         val ratio = when (mode) {
-            "mild" -> 0.91
-            "strong" -> 0.82
+            "mild", "cpu_mild", "gpu_mild" -> 0.91
+            "strong", "cpu_strong", "gpu_strong" -> 0.82
             else -> {
                 restore()
                 return
@@ -26,16 +26,21 @@ internal class ThermalLimiter {
         }
         if (activeMode.isNotEmpty() && activeMode != mode) restore()
         val knobs = buildList {
-            cpuDir.listFiles()?.filter { it.name.matches(Regex("policy\\d+")) }?.forEach { policy ->
-                val max = Sys.readInt("${policy.path}/cpuinfo_max_freq") ?: return@forEach
-                val target = stepAtOrBelow("${policy.path}/scaling_available_frequencies", max, ratio) ?: return@forEach
-                add("${policy.path}/scaling_max_freq" to target)
+            if (!mode.startsWith("gpu_")) {
+                cpuDir.listFiles()?.filter { it.name.matches(Regex("policy\\d+")) }?.forEach { policy ->
+                    val max = Sys.readInt("${policy.path}/cpuinfo_max_freq") ?: return@forEach
+                    val target = stepAtOrBelow("${policy.path}/scaling_available_frequencies", max, ratio) ?: return@forEach
+                    add("${policy.path}/scaling_max_freq" to target)
+                }
             }
-            val gpuMax = Sys.read("$gpu/available_frequencies")?.split(Regex("\\s+"))
-                ?.mapNotNull { it.toIntOrNull() }?.maxOrNull()
-            if (gpuMax != null) {
-                val target = stepAtOrBelow("$gpu/available_frequencies", gpuMax, ratio)
-                if (target != null) add("$gpu/max_freq" to target)
+            if (!mode.startsWith("cpu_")) {
+                val gpuMax = Sys.read("$gpu/available_frequencies")?.split(Regex("\\s+"))
+                    ?.mapNotNull { it.toIntOrNull() }?.maxOrNull()
+                if (gpuMax != null) {
+                    val target = stepAtOrBelow("$gpu/available_frequencies", gpuMax, ratio)
+                    val floor = Sys.readInt("$gpu/min_freq")
+                    if (target != null && floor != null && floor <= target) add("$gpu/max_freq" to target)
+                }
             }
         }
         if (knobs.isEmpty()) return

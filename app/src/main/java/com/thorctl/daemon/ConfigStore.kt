@@ -55,7 +55,7 @@ internal class ConfigStore(private val file: File) {
             o.optJSONObject("coolingModes")?.let { modes ->
                 for (key in modes.keys()) {
                     val mode = modes.optString(key)
-                    if (mode in listOf("off", "mild", "strong")) coolingModes[key] = mode
+                    if (mode in listOf("off", "mild", "strong", "cpu_mild", "cpu_strong", "gpu_mild", "gpu_strong")) coolingModes[key] = mode
                 }
             }
             leds = LedState.fromJson(o.optJSONObject("leds"))
