@@ -8,6 +8,9 @@ on:
 permissions:
   contents: read
 
+env:
+  ANDROID_HOME: /usr/local/lib/android/sdk
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,7 +25,11 @@ jobs:
           cache: gradle
 
       - name: Install Android SDK packages
-        run: sdkmanager --install 'platforms;android-37' 'build-tools;36.0.0'
+        run: |
+          sdk_manager=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f -print -quit)
+          test -n "$sdk_manager"
+          yes | "$sdk_manager" --sdk_root="$ANDROID_HOME" --licenses > /dev/null || true
+          "$sdk_manager" --sdk_root="$ANDROID_HOME" --install 'platforms;android-37' 'build-tools;36.0.0'
 
       - name: Build module
         run: ./build-module.sh
