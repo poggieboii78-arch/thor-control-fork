@@ -22,4 +22,4 @@ This tracks requested work. Features listed here are plans, not claims about the
 
 - [ ] Consider a modular bottom-screen menu if the control editor makes the current layout hard to navigate. This is optional.
 
-The fork has a distinct Android package ID. CI artifacts use temporary debug keys; the local signing script uses a persistent fork key without uploading it. Version `2.3.0-fork.2` was installed and checked on-device. Later changes require another build and test.
+The fork has a distinct Android package ID. CI artifacts use temporary debug keys; the local signing script uses a persistent fork key without uploading it. Version `2.3.0-fork.3` was installed; DMC3 game-file detection and the menu were checked on-device. Later changes require another build and test.
