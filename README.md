@@ -32,7 +32,7 @@ Requires an AYN Thor with LineageOS 24, Magisk, and a compatible signed build. B
 ./build-module.sh
 ```
 
-This produces `out/ThorControl-magisk.zip`. Install it from **Magisk → Modules → Install from storage**, then reboot. The AYN button opens the menu. Thor Keyboard can be selected in Android keyboard settings. The module keeps its settings in `/data/adb/thorctl/config.json`.
+This produces `out/ThorControl-magisk.zip`. Once its APK signature is compatible with your installation, install it from **Magisk → Modules → Install from storage**, then reboot. The AYN button opens the menu. Thor Keyboard can be selected in Android keyboard settings. The module keeps its settings in `/data/adb/thorctl/config.json`.
 
 The [GitHub Actions build](.github/workflows/build-module.yml) produces a downloadable Magisk zip as a workflow artifact. It is a **test build**, not an install-ready update: CI currently falls back to a temporary debug signing key. The first successful build's APK certificate did not match the Thor-Control APK already installed on the test device. Do not replace an existing installation until a compatible signing key or a tested migration path is available.
 
