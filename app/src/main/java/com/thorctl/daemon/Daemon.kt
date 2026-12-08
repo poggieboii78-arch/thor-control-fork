@@ -167,21 +167,15 @@ internal class Daemon : InputWatcher.Listener {
             null
         }
         val pkg = task?.pkg
-        val game = if (pkg == "com.armsx2.nightly" || pkg == "com.armsx2") {
-            try {
-                val uri = SystemServices.recentTasks(20).firstOrNull { it.taskId == task?.taskId }?.launchUri.orEmpty()
-                val filename = android.net.Uri.parse(uri).lastPathSegment.orEmpty().substringAfterLast('/')
-                val extension = filename.substringAfterLast('.', "").lowercase()
-                if (extension in setOf("iso", "chd", "cso", "bin", "cue", "zso", "img"))
-                    Pair("$pkg|$uri", filename.substringBeforeLast('.'))
-                else null
-            } catch (_: Throwable) { null }
-        } else null
+        val game = try {
+            val uri = SystemServices.recentTasks(20).firstOrNull { it.taskId == task?.taskId }?.launchUri.orEmpty()
+            EmulatorGame.fromLaunch(pkg, uri)
+        } catch (_: Throwable) { null }
         val appChanged = controllerApp != pkg.orEmpty()
-        val gameChanged = controllerGame != game?.first.orEmpty()
+        val gameChanged = controllerGame != game?.key.orEmpty()
         controllerApp = pkg.orEmpty()
-        controllerGame = game?.first.orEmpty()
-        controllerGameName = game?.second.orEmpty()
+        controllerGame = game?.key.orEmpty()
+        controllerGameName = game?.name.orEmpty()
         val ruleChanged = controllerProfiles.tick(pkg, controllerGame.ifEmpty { null }, cfg.controllerLayouts, cfg.triggerModes)
         if (appChanged || gameChanged || ruleChanged) broadcastState()
     }

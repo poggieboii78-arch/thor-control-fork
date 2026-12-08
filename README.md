@@ -8,7 +8,7 @@ A community fork of [timklop/thor-control](https://github.com/timklop/thor-contr
 - Controls top and bottom brightness separately, controller routing, RGB stick lights, and fan profiles.
 - Provides Game mode, recent apps, a dual-screen keyboard, and USB/Bluetooth gamepad mode.
 - Applies the upstream memory-saving system tweaks, including zram compression and stopping unused services.
-- Offers per-app and per-game **Xbox or Nintendo button layout** and **Both, Analog, or Digital triggers** in the Controller page. ARMSX2 games launched from an ISO or other supported disc file get their own named control tile; app defaults apply when a game has no override. Rules use LineageOS AynParts' joystick nodes and restore the previous settings when you leave an app.
+- Offers per-app and ARMSX2 per-game **Xbox or Nintendo button layout** and **Both, Analog, or Digital triggers** in the Controller page. App defaults apply when a game has no override. Rules use LineageOS AynParts' joystick nodes and restore the previous settings when you leave an app. Pending source changes expand file-launch detection to more emulators and add a reset button; see the [emulator compatibility matrix](docs/EMULATOR_COMPATIBILITY.md).
 - Offers **Allow GPU to scale** in the Game mode page. This releases a forced maximum GPU *minimum* clock when Game mode is not boosting. It does not cap the maximum GPU clock. The previous minimum is saved and restored when the option or module is disabled.
 - Keeps CPU and GPU full-speed boosts opt-in on fresh installs. Existing saved settings are respected.
 
@@ -22,7 +22,7 @@ On this Thor, LineageOS exposes layout as `xbox` or `nintendo` and trigger mode 
 
 The lid switch is present as `SW_LID` on `gpio-keys`, and Android also exposes a hall-effect sensor. Thor-Control can read the switch as root. **SleepManager lid detection is not fixed by this fork yet**: SleepManager 0.8.1 checks sysfs and `/dev/input`, which this ROM's SELinux policy blocks for ordinary apps. A compatible fix needs a sensor-service fallback in SleepManager or a narrowly scoped bridge; granting every app access to raw input devices is not an acceptable default. Eden's rotated gyro controls are also an Eden-side issue; changing the Thor-wide sensor orientation would affect other apps.
 
-ARMSX2 game detection uses the game file URI in its Android launch task. It works for games launched through a file intent (as observed with CocoonFE and DMC3). Switching games entirely inside an existing ARMSX2 task may leave that launch URI unchanged, so confirm the displayed game name before relying on its automatic rule.
+Per-game detection uses the game file URI in an emulator's Android launch task. It works for games launched through a file intent (as observed with CocoonFE and DMC3). Switching games entirely inside an existing emulator task may leave that launch URI unchanged, so confirm the displayed game name before relying on its automatic rule. The expanded emulator matches are source changes awaiting a build and on-device checks.
 
 Touch-game button mapping is not implemented yet.
 
@@ -38,7 +38,7 @@ This produces `out/ThorControl-magisk.zip`. Once its APK signature is compatible
 
 The [GitHub Actions build](.github/workflows/build-module.yml) produces a downloadable Magisk zip as a workflow artifact. The fork uses the Android package ID `io.github.poggieboii78arch.thorcontrol`, separate from the original `com.thorctl`, because the original APK's signing key is unavailable. The Magisk module ID and `/data/adb/thorctl/config.json` stay the same. Android keyboard and accessibility selections will need to be switched to the fork app after migration.
 
-CI currently falls back to a temporary debug signing key. Its artifact is a **test build**, not an install-ready update: later CI runs would use different keys and could not update it. A persistent fork key is kept locally and is not uploaded to GitHub. The CI zip can be re-signed locally with [`tools/sign-ci-module.sh`](tools/sign-ci-module.sh), which signs and verifies both APKs using that key. Back up the key and password; losing them prevents future updates under this package ID. Fork version `2.3.0-fork.3` was installed on the user's Thor; the daemon, menu, saved settings and DMC3 game-file detection were checked after reboot.
+CI currently falls back to a temporary debug signing key. Its artifact is a **test build**, not an install-ready update: later CI runs would use different keys and could not update it. A persistent fork key is kept locally and is not uploaded to GitHub. The CI zip can be re-signed locally with [`tools/sign-ci-module.sh`](tools/sign-ci-module.sh), which signs and verifies both APKs using that key. Back up the key and password; losing them prevents future updates under this package ID. Fork version `2.3.0-fork.4` is installed on the user's Thor. The emulator expansion in the working source has not been built or installed yet.
 
 To remove the fork, disable or remove it in Magisk and reboot. The module restores saved fan trips, clock settings, controller overrides, and stopped services as it exits.
 

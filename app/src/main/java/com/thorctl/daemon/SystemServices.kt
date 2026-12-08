@@ -202,7 +202,8 @@ internal object SystemServices {
         val list = slice.javaClass.getMethod("getList").invoke(slice) as? List<*> ?: return emptyList()
         return list.mapNotNull { info ->
             if (info == null) return@mapNotNull null
-            val base = (field(info, "baseIntent") as? android.content.Intent)?.component
+            val intent = field(info, "baseIntent") as? android.content.Intent
+            val base = intent?.component
             val pkg = ((field(info, "topActivity") ?: field(info, "baseActivity")) as? android.content.ComponentName)?.packageName
                 ?: base?.packageName ?: return@mapNotNull null
             RecentTask(
@@ -211,9 +212,21 @@ internal object SystemServices {
                 displayId = field(info, "displayId") as? Int ?: -1,
                 visible = field(info, "isVisible") as? Boolean ?: false,
                 running = field(info, "isRunning") as? Boolean ?: false,
-                launchUri = (field(info, "baseIntent") as? android.content.Intent)?.dataString.orEmpty(),
+                launchUri = launchUri(intent),
             )
         }
+    }
+
+    /** Frontends usually set Intent.data; melonDS, Dolphin and RetroArch also use extras. */
+    private fun launchUri(intent: android.content.Intent?): String {
+        intent?.dataString?.takeIf { it.isNotBlank() }?.let { return it }
+        for (key in listOf("uri", "PATH", "AutoStartFile", "ROM")) {
+            val value = try { intent?.getStringExtra(key)?.trim() } catch (_: Throwable) { null }
+            if (value.isNullOrEmpty()) continue
+            if (value.startsWith("content://") || value.startsWith("file://")) return value
+            if (value.startsWith('/')) return android.net.Uri.fromFile(java.io.File(value)).toString()
+        }
+        return ""
     }
 
     /** Brings a recent task to front on [displayId], restoring it if it is no longer running. */

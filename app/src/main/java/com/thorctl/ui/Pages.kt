@@ -566,7 +566,9 @@ fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Uni
                 Spacer(Modifier.height(6.dp))
                 OptionTile(
                     Icons.Rounded.Gamepad,
-                    file.substringBeforeLast('.', file),
+                    file.substringBeforeLast('.', file)
+                        .replace(Regex("\\s*\\((?:USA|Europe|Japan|World|En(?:,[A-Za-z]+)*)\\)", RegexOption.IGNORE_CASE), "")
+                        .trim(),
                     rememberAppLabel(key.substringBefore('|')),
                     selectedKey == key,
                 ) { chosenKey = key }
@@ -618,6 +620,16 @@ fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Uni
                 "Current system setting: ${state?.currentLayout.orEmpty()} buttons · ${state?.currentTriggers.orEmpty()} triggers",
                 style = MaterialTheme.typography.bodySmall, color = qs.textSecondary,
             )
+            val hasRule = state?.controllerLayouts?.containsKey(selectedKey) == true ||
+                state?.triggerModes?.containsKey(selectedKey) == true
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(enabled = enabled && hasRule, onClick = {
+                DaemonClient.setControllerProfile(selectedKey, "layout", "")
+                DaemonClient.setControllerProfile(selectedKey, "triggers", "")
+                chosenKey = ""
+            }) {
+                Text(if ('|' in selectedKey) "Reset this game's controls" else "Reset this app's defaults")
+            }
         }
         Spacer(Modifier.height(12.dp))
         OutlinedButton(onClick = {
