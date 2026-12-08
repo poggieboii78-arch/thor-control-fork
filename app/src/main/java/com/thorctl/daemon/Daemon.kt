@@ -237,7 +237,7 @@ internal class Daemon : InputWatcher.Listener {
             server.broadcast("""{"ev":"button","type":"short"}""")
         } else {
             // App not connected (still starting, or crashed): wake it through an explicit broadcast.
-            Sys.sh("am broadcast -a ${Proto.ACTION_TOGGLE_MENU} -n ${Proto.PACKAGE}/.app.CommandReceiver --receiver-foreground")
+            Sys.sh("am broadcast -a ${Proto.ACTION_TOGGLE_MENU} -n ${Proto.PACKAGE}/com.thorctl.app.CommandReceiver --receiver-foreground")
         }
     }
 

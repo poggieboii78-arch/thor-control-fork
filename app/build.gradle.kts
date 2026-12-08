@@ -11,18 +11,18 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.thorctl"
+        applicationId = "io.github.poggieboii78arch.thorcontrol"
         minSdk = 34
         targetSdk = 36
-        versionCode = 15
-        versionName = "2.3.0-fork.1"
+        versionCode = 16
+        versionName = "2.3.0-fork.2"
     }
 
-    // Release builds are signed with keystore/thorctl.jks; it and its passwords
+    // Release builds are signed with keystore/thorctl.p12; it and its passwords
     // (keystore/keystore.properties: storePassword, keyAlias, keyPassword) are kept out of git.
     // Without them builds fall back to the debug key, and such an APK can't update an install
     // that was signed with the release key.
-    val thorKeystore = rootProject.file("keystore/thorctl.jks")
+    val thorKeystore = rootProject.file("keystore/thorctl.p12")
     val thorKeyProps = Properties().apply {
         rootProject.file("keystore/keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
     }
@@ -30,6 +30,7 @@ android {
         if (thorKeystore.exists() && thorKeyProps.getProperty("storePassword") != null) {
             create("thor") {
                 storeFile = thorKeystore
+                storeType = "pkcs12"
                 storePassword = thorKeyProps.getProperty("storePassword")
                 keyAlias = thorKeyProps.getProperty("keyAlias")
                 keyPassword = thorKeyProps.getProperty("keyPassword")

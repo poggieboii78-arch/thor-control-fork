@@ -3,7 +3,7 @@
      Preinstalled overlays may change any framework config value (framework-res declares no
      <overlayable> list, so no policy restricts a product-partition overlay). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.thorctl.overlay.framework">
+    package="io.github.poggieboii78arch.thorcontrol.overlay.framework">
     <application android:hasCode="false" />
     <overlay
         android:targetPackage="android"

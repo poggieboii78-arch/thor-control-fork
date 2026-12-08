@@ -13,8 +13,8 @@ import kotlin.math.sqrt
  */
 object Proto {
     const val SOCKET_NAME = "thorctl"
-    const val PACKAGE = "com.thorctl"
-    const val A11Y_SERVICE = "com.thorctl/com.thorctl.app.ThorAccessibilityService"
+    const val PACKAGE = "io.github.poggieboii78arch.thorcontrol"
+    const val A11Y_SERVICE = "io.github.poggieboii78arch.thorcontrol/com.thorctl.app.ThorAccessibilityService"
     const val ACTION_TOGGLE_MENU = "com.thorctl.action.TOGGLE_MENU"
     const val ACTION_HIDE_MENU = "com.thorctl.action.HIDE_MENU"
 

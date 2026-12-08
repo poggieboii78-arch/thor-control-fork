@@ -32,13 +32,7 @@ rm -f "$STAGE/system/vendor/etc/displayconfig/.gitkeep"
 cp app/build/outputs/apk/release/app-release.apk "$STAGE/system/app/ThorControl/ThorControl.apk"
 
 # Framework resource overlay (no file pinning), installed as a static overlay on /product.
-# Any key will do; the standard debug key is created if this machine has none yet.
-DEBUG_KS="$HOME/.android/debug.keystore"
-if [ ! -f "$DEBUG_KS" ]; then
-  mkdir -p "$HOME/.android"
-  keytool -genkeypair -keystore "$DEBUG_KS" -storepass android -keypass android -alias androiddebugkey \
-    -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null
-fi
+# Sign it with the same persistent fork key as the app when one is configured.
 BT=$(ls -d "$SDK"/build-tools/*/ | tail -n1)
 PLATFORM=$(ls -d "$SDK"/platforms/android-*/ | tail -n1)
 OV=build/overlay
@@ -47,8 +41,24 @@ rm -rf "$OV" && mkdir -p "$OV" "$STAGE/system/product/overlay"
 "$BT/aapt2" link -o "$OV/unsigned.apk" -I "$PLATFORM/android.jar" --manifest overlay/AndroidManifest.xml \
   --min-sdk-version 34 --target-sdk-version 36 "$OV/res.zip"
 "$BT/zipalign" -f 4 "$OV/unsigned.apk" "$OV/aligned.apk"
-"$BT/apksigner" sign --v4-signing-enabled false --ks "$DEBUG_KS" --ks-pass pass:android --key-pass pass:android \
-  --out "$STAGE/system/product/overlay/ThorControlFrameworkOverlay.apk" "$OV/aligned.apk"
+if [ -f keystore/thorctl.p12 ] && [ -f keystore/keystore.properties ]; then
+  THOR_STORE_PASSWORD=$(sed -n 's/^storePassword=//p' keystore/keystore.properties)
+  THOR_KEY_PASSWORD=$(sed -n 's/^keyPassword=//p' keystore/keystore.properties)
+  THOR_KEY_ALIAS=$(sed -n 's/^keyAlias=//p' keystore/keystore.properties)
+  export THOR_STORE_PASSWORD THOR_KEY_PASSWORD
+  "$BT/apksigner" sign --v4-signing-enabled false --ks keystore/thorctl.p12 --ks-type PKCS12 \
+    --ks-key-alias "$THOR_KEY_ALIAS" --ks-pass env:THOR_STORE_PASSWORD --key-pass env:THOR_KEY_PASSWORD \
+    --out "$STAGE/system/product/overlay/ThorControlFrameworkOverlay.apk" "$OV/aligned.apk"
+else
+  DEBUG_KS="$HOME/.android/debug.keystore"
+  if [ ! -f "$DEBUG_KS" ]; then
+    mkdir -p "$HOME/.android"
+    keytool -genkeypair -keystore "$DEBUG_KS" -storepass android -keypass android -alias androiddebugkey \
+      -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null
+  fi
+  "$BT/apksigner" sign --v4-signing-enabled false --ks "$DEBUG_KS" --ks-pass pass:android --key-pass pass:android \
+    --out "$STAGE/system/product/overlay/ThorControlFrameworkOverlay.apk" "$OV/aligned.apk"
+fi
 
 rm -f out/ThorControl-magisk.zip
 (cd "$STAGE" && zip -qr9 ../../out/ThorControl-magisk.zip . -x '.DS_Store')

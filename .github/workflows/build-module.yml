@@ -34,6 +34,21 @@ jobs:
           yes | "$sdk_manager" --sdk_root="$ANDROID_HOME" --licenses > /dev/null || true
           "$sdk_manager" --sdk_root="$ANDROID_HOME" --install 'platforms;android-37.0' 'build-tools;36.0.0'
 
+      - name: Restore fork signing key
+        env:
+          THORCTL_KEYSTORE_B64: ${{ secrets.THORCTL_KEYSTORE_B64 }}
+          THORCTL_KEYSTORE_PASSWORD: ${{ secrets.THORCTL_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$THORCTL_KEYSTORE_B64" ] || [ -z "$THORCTL_KEYSTORE_PASSWORD" ]; then
+            echo '::warning::No persistent signing key configured; artifact is a test build only.'
+            exit 0
+          fi
+          mkdir -p keystore
+          printf '%s' "$THORCTL_KEYSTORE_B64" | base64 --decode > keystore/thorctl.p12
+          printf 'storePassword=%s\nkeyAlias=thorctl-fork\nkeyPassword=%s\n' \
+            "$THORCTL_KEYSTORE_PASSWORD" "$THORCTL_KEYSTORE_PASSWORD" > keystore/keystore.properties
+          chmod 600 keystore/thorctl.p12 keystore/keystore.properties
+
       - name: Build module
         run: ./build-module.sh
 
@@ -41,6 +56,8 @@ jobs:
         run: |
           test -s out/ThorControl-magisk.zip
           unzip -t out/ThorControl-magisk.zip
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging app/build/outputs/apk/release/app-release.apk \
+            | grep "package: name='io.github.poggieboii78arch.thorcontrol'"
           sha256sum out/ThorControl-magisk.zip
 
       - uses: actions/upload-artifact@v4

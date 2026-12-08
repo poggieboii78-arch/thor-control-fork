@@ -3,7 +3,7 @@
 MODDIR=${0%/*}
 DATA=/data/adb/thorctl
 LOG=$DATA/daemon.log
-PKG=com.thorctl
+PKG=io.github.poggieboii78arch.thorcontrol
 
 mkdir -p $DATA
 chmod 0700 $DATA
@@ -17,7 +17,7 @@ pm grant $PKG android.permission.BLUETOOTH_CONNECT 2>/dev/null
 pm grant $PKG android.permission.BLUETOOTH_ADVERTISE 2>/dev/null
 appops set $PKG SYSTEM_ALERT_WINDOW allow 2>/dev/null
 # Thor Keyboard stays available in the keyboard list (choosing it as the keyboard is up to you).
-ime enable $PKG/.app.ThorKeyboard >/dev/null 2>&1
+ime enable $PKG/com.thorctl.app.ThorKeyboard >/dev/null 2>&1
 
 # Cocoon only lists LineageOS apps once they are "updated" system apps (see unhide-apps.sh).
 sh "$MODDIR/unhide-apps.sh" >> "$LOG" 2>&1 &

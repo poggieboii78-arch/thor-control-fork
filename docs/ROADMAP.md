@@ -22,4 +22,4 @@ This tracks requested work. Features listed here are plans, not claims about the
 
 - [ ] Consider a modular bottom-screen menu if the control editor makes the current layout hard to navigate. This is optional.
 
-The source on `main` builds in GitHub Actions, but the test artifact's APK signature differs from the module installed on the Thor. The updated module remains untested on-device until signing compatibility or a tested migration path is resolved.
+The fork now has a distinct Android package ID for its signing migration. CI builds still use temporary debug keys until persistent signing is configured. The updated module remains untested on-device.

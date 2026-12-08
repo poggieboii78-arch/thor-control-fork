@@ -20,7 +20,7 @@
          the process runs at PERSISTENT_PROC_ADJ, is never chosen by lmkd and is restarted
          immediately by ActivityManager if it ever dies. -->
     <application
-        android:name=".app.ThorApp"
+        android:name="com.thorctl.app.ThorApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -30,7 +30,7 @@
         tools:ignore="UnusedAttribute">
 
         <activity
-            android:name=".app.MainActivity"
+            android:name="com.thorctl.app.MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|density|uiMode">
@@ -41,7 +41,7 @@
         </activity>
 
         <service
-            android:name=".app.ThorAccessibilityService"
+            android:name="com.thorctl.app.ThorAccessibilityService"
             android:exported="true"
             android:label="@string/a11y_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -55,7 +55,7 @@
 
         <!-- Keyboard: the system talks to this service; its keys live on the bottom screen. -->
         <service
-            android:name=".app.ThorKeyboard"
+            android:name="com.thorctl.app.ThorKeyboard"
             android:exported="true"
             android:label="@string/keyboard_label"
             android:permission="android.permission.BIND_INPUT_METHOD">
@@ -68,7 +68,7 @@
         </service>
 
         <receiver
-            android:name=".app.CommandReceiver"
+            android:name="com.thorctl.app.CommandReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.thorctl.action.TOGGLE_MENU" />
@@ -77,7 +77,7 @@
         </receiver>
 
         <receiver
-            android:name=".app.BootReceiver"
+            android:name="com.thorctl.app.BootReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

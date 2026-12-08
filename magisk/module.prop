@@ -1,6 +1,6 @@
 id=thorctl
 name=Thor Control Fork
-version=2.3.0-fork.1
-versionCode=15
+version=2.3.0-fork.2
+versionCode=16
 author=poggieboii78-arch (fork); timklop (upstream)
 description=Experimental AYN Thor controls for LineageOS with per-app controller profiles and optional GPU scaling. Includes a root service and system app.

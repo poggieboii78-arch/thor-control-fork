@@ -34,7 +34,9 @@ Requires an AYN Thor with LineageOS 24, Magisk, and a compatible signed build. B
 
 This produces `out/ThorControl-magisk.zip`. Once its APK signature is compatible with your installation, install it from **Magisk → Modules → Install from storage**, then reboot. The AYN button opens the menu. Thor Keyboard can be selected in Android keyboard settings. The module keeps its settings in `/data/adb/thorctl/config.json`.
 
-The [GitHub Actions build](.github/workflows/build-module.yml) produces a downloadable Magisk zip as a workflow artifact. It is a **test build**, not an install-ready update: CI currently falls back to a temporary debug signing key. The first successful build's APK certificate did not match the Thor-Control APK already installed on the test device. Do not replace an existing installation until a compatible signing key or a tested migration path is available.
+The [GitHub Actions build](.github/workflows/build-module.yml) produces a downloadable Magisk zip as a workflow artifact. The fork uses the Android package ID `io.github.poggieboii78arch.thorcontrol`, separate from the original `com.thorctl`, because the original APK's signing key is unavailable. The Magisk module ID and `/data/adb/thorctl/config.json` stay the same. Android keyboard and accessibility selections will need to be switched to the fork app after migration.
+
+CI currently falls back to a temporary debug signing key. Its artifact is a **test build**, not an install-ready update: later CI runs would use different keys and could not update it. A persistent fork key has been generated locally but is not uploaded to GitHub. Do not replace the installed module until a persistently signed build and migration have been tested.
 
 To remove the fork, disable or remove it in Magisk and reboot. The module restores saved fan trips, clock settings, controller overrides, and stopped services as it exits.
 
