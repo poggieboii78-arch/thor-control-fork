@@ -25,3 +25,15 @@ At 55°C, Quiet's CPU/GPU curve may still request the fan's minimum spinning PWM
 On 2026-12-08, AzaharPlus's `EmulationActivity` was active with Kirby's `.3ds` file URI in its Android task. The Thor was unplugged, Quiet was selected, and Game mode was off. The first reading shortly after changing games showed CPU 58.2°C, GPU 51.7°C, USB 45.8°C, battery 29°C, and fan PWM 207/255. The fan then fell to PWM 102 and later 51; roughly two minutes after the first reading, CPU was 51.1°C, GPU 46.9°C, USB 44.0°C, GPU clock 220 MHz, GPU load 13%, and battery discharge about 0.7 A at that instant.
 
 The brief PWM 207 spike is real but its cause is not established by these snapshots. It may have preceded the first temperature reading or come from a fan-control transition. The pending USB threshold change alone should **not** be assumed to fix that startup spike. A later build should log requested PWM and actual PWM during game launches before adjusting the ramp-down or kernel handoff logic.
+
+## Super Mario 3D World + Bowser's Fury running in Eden Nightly
+
+On 2026-12-08, Eden Nightly's `EmulationActivity` held a `.nsp` URI for Mario in its Android task. The Thor was unplugged, Quiet was selected, Game mode was off, and adaptive GPU scaling was enabled. Over roughly a minute of gameplay, CPU sensors reached 79.2°C, GPU sensors reached 75.7°C, and USB temperature rose from 50.5°C to 55.3°C. The fan read PWM 102–112/255. The GPU clock was 680 MHz with 96–97% reported load during the five follow-up samples. Battery temperature was 30°C and instantaneous discharge was around 2.2–2.4 A.
+
+At this load the pending unplugged USB threshold change still requests at least 40% fan because USB is above its proposed 52°C strong-override threshold. It should not be expected to quiet this game. The temperatures stayed below the 90°C CPU/GPU full-fan safety point during these snapshots, but the sample does not establish a sustained thermal ceiling or frame-rate effect.
+
+## Breath of the Wild running in Eden Duo
+
+On 2026-12-08, Eden Duo's `EmulationActivity` held BOTW's `.nsp` URI in its Android task. The Thor was unplugged, Quiet was selected, Game mode was off, and adaptive GPU scaling was enabled. The first active-game reading showed CPU 94.7°C, GPU 73.0°C, USB 55.6°C, battery 30°C, GPU 680 MHz at 70% reported load, discharge about 2.9 A, and fan PWM 255/255. Roughly 45 seconds later, CPU still read 94.3°C and fan PWM remained 255. This confirms the existing 90°C full-speed fan response was active. It does not by itself establish the cause of the heat or whether Eden Duo was throttling.
+
+The game was moved to Home over ADB after the second high reading. The next reading, with CocoonFE foreground, showed CPU 63.0°C, GPU 56.4°C, USB 55.0°C, and PWM 123. No clock or fan setting was changed.

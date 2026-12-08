@@ -49,6 +49,7 @@ internal object EmulatorGame {
         if (extension !in allowed) return null
         val name = filename.substringBeforeLast('.')
             .replace(Regex("\\s*\\((?:USA|Europe|Japan|World|En(?:,[A-Za-z]+)*)\\)", RegexOption.IGNORE_CASE), "")
+            .replace(Regex("(?:\\s*\\[(?:[0-9A-Fa-f]{16}|v\\d+|Base|Update|DLC|US|EU|JP|USA|EUR|JPN)\\])+$", RegexOption.IGNORE_CASE), "")
             .trim()
         if (name.isEmpty()) return null
         return Identity("$packageName|$launchUri", name)
