@@ -36,7 +36,7 @@ This produces `out/ThorControl-magisk.zip`. Once its APK signature is compatible
 
 The [GitHub Actions build](.github/workflows/build-module.yml) produces a downloadable Magisk zip as a workflow artifact. The fork uses the Android package ID `io.github.poggieboii78arch.thorcontrol`, separate from the original `com.thorctl`, because the original APK's signing key is unavailable. The Magisk module ID and `/data/adb/thorctl/config.json` stay the same. Android keyboard and accessibility selections will need to be switched to the fork app after migration.
 
-CI currently falls back to a temporary debug signing key. Its artifact is a **test build**, not an install-ready update: later CI runs would use different keys and could not update it. A persistent fork key has been generated locally but is not uploaded to GitHub. Do not replace the installed module until a persistently signed build and migration have been tested.
+CI currently falls back to a temporary debug signing key. Its artifact is a **test build**, not an install-ready update: later CI runs would use different keys and could not update it. A persistent fork key is kept locally and is not uploaded to GitHub. The CI zip can be re-signed locally with [`tools/sign-ci-module.sh`](tools/sign-ci-module.sh), which signs and verifies both APKs using that key. Back up the key and password; losing them prevents future updates under this package ID. A locally signed zip has passed signature and archive checks, but the migration has **not yet been installed or tested on-device**.
 
 To remove the fork, disable or remove it in Magisk and reboot. The module restores saved fan trips, clock settings, controller overrides, and stopped services as it exits.
 
@@ -57,7 +57,7 @@ See [How it works](docs/HOW-IT-WORKS.md) for implementation details inherited fr
 
 ## Status and risk
 
-This fork changes hardware controls and system behavior with root privileges. **Use it at your own risk**, keep a way to disable the module from Magisk/recovery, and test changes before relying on them. The current source builds and its zip passes an archive check in GitHub Actions. It has **not been installed or tested on-device** as an updated module.
+This fork changes hardware controls and system behavior with root privileges. **Use it at your own risk**, keep a way to disable the module from Magisk/recovery, and test changes before relying on them. The current source builds in GitHub Actions, and the locally signed zip passes signature and archive checks. It has **not been installed or tested on-device** as an updated module.
 
 Development and analysis of this fork were assisted by **OpenAI Codex and other LLM tools**. Code, behavior, and device safety still require human review and real-device testing.
 

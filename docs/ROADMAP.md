@@ -22,4 +22,4 @@ This tracks requested work. Features listed here are plans, not claims about the
 
 - [ ] Consider a modular bottom-screen menu if the control editor makes the current layout hard to navigate. This is optional.
 
-The fork now has a distinct Android package ID for its signing migration. CI builds still use temporary debug keys until persistent signing is configured. The updated module remains untested on-device.
+The fork now has a distinct Android package ID for its signing migration. CI artifacts use temporary debug keys; the local signing script uses a persistent fork key without uploading it. A signed module zip has passed archive and APK signature checks. The updated module remains untested on-device.
