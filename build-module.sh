@@ -12,7 +12,7 @@ if [ -z "$JAVA_HOME" ]; then
 fi
 
 # Android SDK: sdk.dir in local.properties, or ANDROID_HOME / ANDROID_SDK_ROOT.
-SDK=$(sed -n 's/^sdk.dir=//p' local.properties 2>/dev/null)
+SDK=$(sed -n 's/^sdk.dir=//p' local.properties 2>/dev/null || true)
 SDK=${SDK:-${ANDROID_HOME:-$ANDROID_SDK_ROOT}}
 if [ -z "$SDK" ] || [ ! -d "$SDK/build-tools" ]; then
   echo "Android SDK not found: set sdk.dir in local.properties or ANDROID_HOME" >&2
