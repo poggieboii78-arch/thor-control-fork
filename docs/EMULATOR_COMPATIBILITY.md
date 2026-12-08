@@ -7,13 +7,13 @@ Thor-Control identifies a game when a supported emulator's Android task includes
 | Emulator | Installed package | Observed game | Result |
 |---|---|---|---|
 | ARMSX2 Nightly | `com.armsx2.nightly` | Devil May Cry 3 | CocoonFE launched the ISO with an Android `VIEW` file URI. Per-game detection worked in fork.3. |
-| AzaharPlus | `io.github.lime3ds.android` | Kirby - Triple Deluxe | CocoonFE launched `EmulationActivity` with a `.3ds` file URI, confirmed again while Kirby was running on 2026-12-08. The new detector accepts it; this code has not been built or installed yet. |
+| AzaharPlus | `io.github.lime3ds.android` | Kirby - Triple Deluxe | CocoonFE launched `EmulationActivity` with a `.3ds` file URI, confirmed again while Kirby was running on 2026-12-08. Fork.5 includes the detector; its menu match still needs checking. |
 | Eden Nightly | `dev.eden.eden_emulator.nightly` | Super Mario 3D World + Bowser's Fury | CocoonFE launched `EmulationActivity` with a `.nsp` URI on 2026-12-08. The task used `android.nfc.action.TECH_DISCOVERED`, but its file URI still supports the pending detector. The visible game name is cleaned of the trailing title ID, version, and Base tags. |
 | Eden Duo | `dev.igawa6.edenduo` | The Legend of Zelda: Breath of the Wild | CocoonFE launched `EmulationActivity` with a `.nsp` URI on 2026-12-08. The task used `android.nfc.action.TECH_DISCOVERED` and includes title ID, region, and version tags in the filename; the pending detector accepts it and trims those tags from the display name. |
 
 The installed Eden Nightly and Eden Duo manifests both expose a `VIEW` entry point for `content://` game files. WatermelonDS exposes a `LAUNCH_ROM` activity and its source accepts intent data, `uri`, or `PATH`. Those paths still need a real game launch check on this Thor.
 
-## Conditional file-launch support in the next build
+## Conditional file-launch support in fork.5
 
 These are package and file-format matches, not a claim that every emulator build or launch path has been tested. The installed packages from the user's Obtainium list are in **bold**.
 

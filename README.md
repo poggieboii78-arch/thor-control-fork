@@ -8,18 +8,18 @@ A community fork of [timklop/thor-control](https://github.com/timklop/thor-contr
 - Controls top and bottom brightness separately, controller routing, RGB stick lights, and fan profiles.
 - Provides Game mode, recent apps, a dual-screen keyboard, and USB/Bluetooth gamepad mode.
 - Applies the upstream memory-saving system tweaks, including zram compression and stopping unused services.
-- Offers per-app and ARMSX2 per-game **Xbox or Nintendo button layout** and **Both, Analog, or Digital triggers** in the Controller page. App defaults apply when a game has no override. Rules use LineageOS AynParts' joystick nodes and restore the previous settings when you leave an app. Pending source changes expand file-launch detection to more emulators and add a reset button; see the [emulator compatibility matrix](docs/EMULATOR_COMPATIBILITY.md).
+- Offers per-app and per-game **Xbox or Nintendo button layout** and **Both, Analog, or Digital triggers** in the Controller page when a supported emulator exposes a game-file URI. App defaults apply when a game has no override. Rules use LineageOS AynParts' joystick nodes and restore the previous settings when you leave an app. See the [emulator compatibility matrix](docs/EMULATOR_COMPATIBILITY.md).
 - Offers **Allow GPU to scale** in the Game mode page. This releases a forced maximum GPU *minimum* clock when Game mode is not boosting. It does not cap the maximum GPU clock. The previous minimum is saved and restored when the option or module is disabled.
 - Keeps CPU and GPU full-speed boosts opt-in on fresh installs. Existing saved settings are respected.
-- Pending source change: offers per-game **Mild** and **Strong** cooling choices for CPU, GPU, or both in the Controller page. These cap maximum clocks for the selected game or app, restore prior ceilings when it leaves, and start disabled. Lower clocks may reduce frame rate; this feature has not been built or tested on-device.
+- Offers optional per-game **Mild** and **Strong** cooling choices for CPU, GPU, or both. These cap maximum clocks for the selected game or app, restore prior ceilings when it leaves, and start disabled. CPU Mild was verified to apply in BOTW, but it lowered FPS without much temperature benefit. A pending menu change moves these choices from Controller to Game mode settings.
 
 ## Fan and heat
 
 Auto gives fan control to LineageOS. Quiet, Smart, Sport, Max, and custom curves drive the fan through Thor-Control. The 90°C full-speed safety response remains active. A heavy emulator can still reach high temperatures and make the fan loud on Quiet; use Auto or Smart for demanding games and reduce the emulator's workload if needed. The GPU scaling option can reduce heat when another service has unnecessarily pinned the GPU to its highest clock, but its effect depends on the game.
 
-An unplugged idle check found Quiet forcing the fan to PWM 51/255 because the USB sensor reached 43°C, even though the CPU/GPU sensors were below Quiet's first curve point. A pending source change raises that USB override threshold while unplugged and retains the powered and full-speed safety thresholds. See the [thermal findings](docs/THERMAL_FINDINGS.md); this change has not been built or tested on-device.
+An unplugged idle check found Quiet forcing the fan to PWM 51/255 because the USB sensor reached 43°C, even though the CPU/GPU sensors were below Quiet's first curve point. Fork.5 raises that USB override threshold while unplugged and retains the powered and full-speed safety thresholds. See the [thermal findings](docs/THERMAL_FINDINGS.md); its sound reduction still needs a direct device check.
 
-In BOTW on Eden Duo, the CPU reached 94.7°C and the existing 90°C full-speed fan response ran at PWM 255. Cooling that workload further requires reducing chip power, such as a lower emulator render scale or the pending per-game CPU clock ceiling. It cannot be solved by making Quiet's fan curve slower.
+In BOTW on Eden Duo, the CPU reached 94.7°C and the existing 90°C full-speed fan response ran at PWM 255. CPU Mild reduced FPS but left the hotspot near 94°C, so it is not recommended as a BOTW cooling fix. The stock fan-control sensor and curve still need comparison before revising this fork's fan behavior.
 
 ## Controller notes
 
@@ -27,7 +27,7 @@ On this Thor, LineageOS exposes layout as `xbox` or `nintendo` and trigger mode 
 
 The lid switch is present as `SW_LID` on `gpio-keys`, and Android also exposes a hall-effect sensor. Thor-Control can read the switch as root. **SleepManager lid detection is not fixed by this fork yet**: SleepManager 0.8.1 checks sysfs and `/dev/input`, which this ROM's SELinux policy blocks for ordinary apps. A compatible fix needs a sensor-service fallback in SleepManager or a narrowly scoped bridge; granting every app access to raw input devices is not an acceptable default. Eden's rotated gyro controls are also an Eden-side issue; changing the Thor-wide sensor orientation would affect other apps.
 
-Per-game detection uses the game file URI in an emulator's Android launch task. It works for games launched through a file intent (as observed with CocoonFE and DMC3). Switching games entirely inside an existing emulator task may leave that launch URI unchanged, so confirm the displayed game name before relying on its automatic rule. The expanded emulator matches are source changes awaiting a build and on-device checks.
+Per-game detection uses the game file URI in an emulator's Android launch task. It works for games launched through a file intent (as observed with CocoonFE and DMC3). Switching games entirely inside an existing emulator task may leave that launch URI unchanged, so confirm the displayed game name before relying on its automatic rule. The expanded emulator matches in fork.5 still need menu checks.
 
 Touch-game button mapping is not implemented yet.
 
@@ -43,7 +43,7 @@ This produces `out/ThorControl-magisk.zip`. Once its APK signature is compatible
 
 The [GitHub Actions build](.github/workflows/build-module.yml) produces a downloadable Magisk zip as a workflow artifact. The fork uses the Android package ID `io.github.poggieboii78arch.thorcontrol`, separate from the original `com.thorctl`, because the original APK's signing key is unavailable. The Magisk module ID and `/data/adb/thorctl/config.json` stay the same. Android keyboard and accessibility selections will need to be switched to the fork app after migration.
 
-CI currently falls back to a temporary debug signing key. Its artifact is a **test build**, not an install-ready update: later CI runs would use different keys and could not update it. A persistent fork key is kept locally and is not uploaded to GitHub. The CI zip can be re-signed locally with [`tools/sign-ci-module.sh`](tools/sign-ci-module.sh), which signs and verifies both APKs using that key. Back up the key and password; losing them prevents future updates under this package ID. Fork version `2.3.0-fork.4` is installed on the user's Thor. Version `2.3.0-fork.5` is being built for testing.
+CI currently falls back to a temporary debug signing key. Its artifact is a **test build**, not an install-ready update: later CI runs would use different keys and could not update it. A persistent fork key is kept locally and is not uploaded to GitHub. The CI zip can be re-signed locally with [`tools/sign-ci-module.sh`](tools/sign-ci-module.sh), which signs and verifies both APKs using that key. Back up the key and password; losing them prevents future updates under this package ID. Fork version `2.3.0-fork.5` is installed on the user's Thor.
 
 To remove the fork, disable or remove it in Magisk and reboot. The module restores saved fan trips, clock settings, controller overrides, and stopped services as it exits.
 

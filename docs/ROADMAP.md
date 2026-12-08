@@ -4,15 +4,16 @@ This tracks requested work. Features listed here are plans, not claims about the
 
 ## 1. Emulator compatibility
 
-- [ ] Build and test the pending file-launch detector with ARMSX2, AzaharPlus, Eden Nightly/Duo, and WatermelonDS. Keep app defaults when no reliable game ID is exposed.
+- [ ] Test fork.5's file-launch detector in the menu with ARMSX2, AzaharPlus, Eden Nightly/Duo, and WatermelonDS. Android task URIs were verified for the first four; WatermelonDS still needs a game launch check. Keep app defaults when no reliable game ID is exposed.
 - [ ] Detect in-emulator game switches where an emulator exposes a reliable active title. Show the detected title clearly so a stale launch URI is visible.
-- [x] Add a clear way to reset a game's or app's saved layout and trigger choices (source change pending build).
+- [x] Add a clear way to reset a game's or app's saved layout and trigger choices (built in fork.5; menu check still needed).
 
 ## 2. Heat and fan noise
 
 - [x] Measure idle, DMC3, Kirby, Mario, and BOTW temperatures, GPU/CPU clocks, fan PWM, and spot battery current; record the readings in [thermal findings](THERMAL_FINDINGS.md).
-- [ ] Check the pending Quiet fan change on-device, including its sound at PWM 40 versus 51, and whether GPU scaling reduces heat without hurting games.
-- [ ] Build and test the pending per-game CPU/GPU/Both Mild/Strong underclock choices, compare BOTW temperature and frame rate, and verify clock restoration. The source change is off by default; the full-speed fan response remains.
+- [ ] Check fork.5's Quiet fan change on-device, including its sound at PWM 40 versus 51, and whether GPU scaling reduces heat without hurting games.
+- [x] Test CPU Mild in BOTW: the caps applied, FPS fell, and hotspot temperature stayed near 94°C. Leave it optional; do not recommend stronger caps for BOTW from this result.
+- [ ] Compare stock fan-control sensor and curve with LineageOS before changing the full-speed safety response. A hotspot reading differs from the CPU subsystem reading.
 
 ## 3. Remaining controller and device features
 
@@ -30,4 +31,4 @@ This tracks requested work. Features listed here are plans, not claims about the
 
 - [ ] Consider a modular bottom-screen menu if the control editor makes the current layout hard to navigate. This is optional.
 
-The fork has a distinct Android package ID. CI artifacts use temporary debug keys; the local signing script uses a persistent fork key without uploading it. Version `2.3.0-fork.4` is installed. Wider emulator detection and reset controls are source changes awaiting a build and test. See the [emulator compatibility matrix](EMULATOR_COMPATIBILITY.md).
+The fork has a distinct Android package ID. CI artifacts use temporary debug keys; the local signing script uses a persistent fork key without uploading it. Version `2.3.0-fork.5` is installed. Wider emulator detection and reset controls are built but still need menu checks. See the [emulator compatibility matrix](EMULATOR_COMPATIBILITY.md).

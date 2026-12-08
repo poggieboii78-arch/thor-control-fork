@@ -577,8 +577,7 @@ fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Uni
         }
         val otherApps = apps.filter { key ->
             '|' !in key && key != state?.controllerApp &&
-                (state?.controllerLayouts?.containsKey(key) == true || state?.triggerModes?.containsKey(key) == true ||
-                    state?.coolingModes?.containsKey(key) == true)
+                (state?.controllerLayouts?.containsKey(key) == true || state?.triggerModes?.containsKey(key) == true)
         }
         if (otherApps.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
@@ -622,24 +621,6 @@ fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Uni
                 "Current system setting: ${state?.currentLayout.orEmpty()} buttons · ${state?.currentTriggers.orEmpty()} triggers",
                 style = MaterialTheme.typography.bodySmall, color = qs.textSecondary,
             )
-            Spacer(Modifier.height(12.dp))
-            Text("Cooling", style = MaterialTheme.typography.labelLarge, color = qs.text)
-            Spacer(Modifier.height(6.dp))
-            Text("Lower CPU or GPU clock ceilings for this game. It may run slower. Fan safety and system thermal limits stay active.",
-                style = MaterialTheme.typography.bodySmall, color = qs.textSecondary)
-            Spacer(Modifier.height(6.dp))
-            val coolingChoices = listOf(
-                "" to inheritLabel, "off" to "Off",
-                "cpu_mild" to "CPU Mild", "cpu_strong" to "CPU Strong",
-                "gpu_mild" to "GPU Mild", "gpu_strong" to "GPU Strong",
-                "mild" to "Both Mild", "strong" to "Both Strong",
-            )
-            coolingChoices.chunked(2).forEach { choices ->
-                ConnectedChoice(choices.map { it.second }, choices.indexOfFirst { it.first == (state?.coolingModes?.get(selectedKey) ?: "") }, enabled) {
-                    DaemonClient.setCoolingMode(selectedKey, choices[it].first)
-                }
-                Spacer(Modifier.height(6.dp))
-            }
             val hasRule = state?.controllerLayouts?.containsKey(selectedKey) == true ||
                 state?.triggerModes?.containsKey(selectedKey) == true
             Spacer(Modifier.height(8.dp))
@@ -924,6 +905,8 @@ fun GamePage(state: DaemonState?, stats: Stats?, onBack: () -> Unit) {
             style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
         )
         Spacer(Modifier.height(16.dp))
+        CoolingRules(state)
+        Spacer(Modifier.height(16.dp))
         Text("While a game runs", style = MaterialTheme.typography.titleSmall, color = cs.primary)
         Spacer(Modifier.height(8.dp))
         SwitchTile(
@@ -962,6 +945,61 @@ fun GamePage(state: DaemonState?, stats: Stats?, onBack: () -> Unit) {
             color = cs.onSurfaceVariant,
         )
 
+    }
+}
+
+@Composable
+private fun CoolingRules(state: DaemonState?) {
+    val cs = MaterialTheme.colorScheme
+    val activeGame = state?.controllerGame.orEmpty()
+    val activeApp = state?.controllerApp.orEmpty()
+    var chosenKey by remember(activeGame) { mutableStateOf("") }
+    val selectedKey = chosenKey.ifEmpty { activeGame.ifEmpty { activeApp } }
+    val appLabel = rememberAppLabel(activeApp)
+
+    Text("Per-game cooling", style = MaterialTheme.typography.titleSmall, color = cs.primary)
+    Spacer(Modifier.height(6.dp))
+    Text("Limits CPU or GPU clocks for the selected game, even when Game mode is off. Lower clocks may reduce FPS.",
+        style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+    if (activeGame.isNotEmpty()) {
+        Spacer(Modifier.height(8.dp))
+        OptionTile(Icons.Rounded.RocketLaunch, state?.controllerGameName.orEmpty(),
+            "Playing now · this game", selectedKey == activeGame) { chosenKey = activeGame }
+        Spacer(Modifier.height(6.dp))
+        OptionTile(Icons.Rounded.RocketLaunch, "$appLabel defaults",
+            "Used when a game has no cooling rule", selectedKey == activeApp) { chosenKey = activeApp }
+    } else if (activeApp.isNotEmpty()) {
+        Spacer(Modifier.height(8.dp))
+        OptionTile(Icons.Rounded.RocketLaunch, appLabel, "App playing now", selectedKey == activeApp) { chosenKey = activeApp }
+    }
+    state?.coolingModes?.keys?.filter { '|' in it && it != activeGame }?.sorted()?.forEach { key ->
+        val filename = android.net.Uri.parse(key.substringAfter('|')).lastPathSegment.orEmpty().substringAfterLast('/')
+        val name = filename.substringBeforeLast('.', filename)
+            .replace(Regex("(?:\\s*\\[(?:[0-9A-Fa-f]{16}|v\\d+|Base|Update|DLC|US|EU|JP|USA|EUR|JPN)\\])+$", RegexOption.IGNORE_CASE), "")
+            .trim()
+        Spacer(Modifier.height(6.dp))
+        OptionTile(Icons.Rounded.RocketLaunch, name,
+            rememberAppLabel(key.substringBefore('|')), selectedKey == key) { chosenKey = key }
+    }
+    state?.coolingModes?.keys?.filter { '|' !in it && it != activeApp }?.sorted()?.forEach { key ->
+        Spacer(Modifier.height(6.dp))
+        OptionTile(Icons.Rounded.RocketLaunch, rememberAppLabel(key), "Saved app default", selectedKey == key) { chosenKey = key }
+    }
+    if (selectedKey.isEmpty()) return
+
+    Spacer(Modifier.height(8.dp))
+    val inherited = if ('|' in selectedKey) "Use app setting" else "Unchanged"
+    val choices = listOf(
+        "" to inherited, "off" to "Off",
+        "cpu_mild" to "CPU Mild", "cpu_strong" to "CPU Strong",
+        "gpu_mild" to "GPU Mild", "gpu_strong" to "GPU Strong",
+        "mild" to "Both Mild", "strong" to "Both Strong",
+    )
+    choices.chunked(2).forEach { row ->
+        ConnectedChoice(row.map { it.second }, row.indexOfFirst { it.first == (state?.coolingModes?.get(selectedKey) ?: "") }, state != null) {
+            DaemonClient.setCoolingMode(selectedKey, row[it].first)
+        }
+        Spacer(Modifier.height(6.dp))
     }
 }
 
