@@ -29,7 +29,7 @@ jobs:
           sdk_manager=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f -print -quit)
           test -n "$sdk_manager"
           yes | "$sdk_manager" --sdk_root="$ANDROID_HOME" --licenses > /dev/null || true
-          "$sdk_manager" --sdk_root="$ANDROID_HOME" --install 'platforms;android-37' 'build-tools;36.0.0'
+          "$sdk_manager" --sdk_root="$ANDROID_HOME" --install 'platforms;android-37.0' 'build-tools;36.0.0'
 
       - name: Build module
         run: ./build-module.sh
