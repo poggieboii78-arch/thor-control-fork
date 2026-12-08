@@ -19,3 +19,9 @@ On 2026-12-08, DMC3 was active on the top screen with the Thor unplugged, batter
 Game mode's CPU and GPU boosts were disabled. The GPU clock was 220 MHz with a 124.8–680 MHz allowed range; CPU policy0 had a 672 MHz floor, policy3 a 1.536 GHz floor, and policy7 an 864 MHz floor. The higher policy3 floor may come from the vendor performance service; this sample does not establish that it is a bug or that lowering it would help without affecting gameplay. No CPU clock change is planned from these readings.
 
 At 55°C, Quiet's CPU/GPU curve may still request the fan's minimum spinning PWM of 40 even after the unplugged USB override is raised. The pending change is expected to remove the forced PWM 51 at these USB temperatures, but the sound reduction must be checked on the actual device after a later build. It is not a promise of a silent fan during DMC3.
+
+## Kirby Triple Deluxe running in AzaharPlus
+
+On 2026-12-08, AzaharPlus's `EmulationActivity` was active with Kirby's `.3ds` file URI in its Android task. The Thor was unplugged, Quiet was selected, and Game mode was off. The first reading shortly after changing games showed CPU 58.2°C, GPU 51.7°C, USB 45.8°C, battery 29°C, and fan PWM 207/255. The fan then fell to PWM 102 and later 51; roughly two minutes after the first reading, CPU was 51.1°C, GPU 46.9°C, USB 44.0°C, GPU clock 220 MHz, GPU load 13%, and battery discharge about 0.7 A at that instant.
+
+The brief PWM 207 spike is real but its cause is not established by these snapshots. It may have preceded the first temperature reading or come from a fan-control transition. The pending USB threshold change alone should **not** be assumed to fix that startup spike. A later build should log requested PWM and actual PWM during game launches before adjusting the ramp-down or kernel handoff logic.

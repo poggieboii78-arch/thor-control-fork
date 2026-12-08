@@ -7,7 +7,7 @@ Thor-Control identifies a game when a supported emulator's Android task includes
 | Emulator | Installed package | Observed game | Result |
 |---|---|---|---|
 | ARMSX2 Nightly | `com.armsx2.nightly` | Devil May Cry 3 | CocoonFE launched the ISO with an Android `VIEW` file URI. Per-game detection worked in fork.3. |
-| AzaharPlus | `io.github.lime3ds.android` | Kirby - Triple Deluxe | CocoonFE launched `EmulationActivity` with a `.3ds` file URI. The new detector accepts it; this code has not been built or installed yet. |
+| AzaharPlus | `io.github.lime3ds.android` | Kirby - Triple Deluxe | CocoonFE launched `EmulationActivity` with a `.3ds` file URI, confirmed again while Kirby was running on 2026-12-08. The new detector accepts it; this code has not been built or installed yet. |
 
 The installed Eden Nightly and Eden Duo manifests both expose a `VIEW` entry point for `content://` game files. WatermelonDS exposes a `LAUNCH_ROM` activity and its source accepts intent data, `uri`, or `PATH`. Those paths still need a real game launch check on this Thor.
 
