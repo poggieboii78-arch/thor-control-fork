@@ -11,12 +11,15 @@ A community fork of [timklop/thor-control](https://github.com/timklop/thor-contr
 - Offers per-app and ARMSX2 per-game **Xbox or Nintendo button layout** and **Both, Analog, or Digital triggers** in the Controller page. App defaults apply when a game has no override. Rules use LineageOS AynParts' joystick nodes and restore the previous settings when you leave an app. Pending source changes expand file-launch detection to more emulators and add a reset button; see the [emulator compatibility matrix](docs/EMULATOR_COMPATIBILITY.md).
 - Offers **Allow GPU to scale** in the Game mode page. This releases a forced maximum GPU *minimum* clock when Game mode is not boosting. It does not cap the maximum GPU clock. The previous minimum is saved and restored when the option or module is disabled.
 - Keeps CPU and GPU full-speed boosts opt-in on fresh installs. Existing saved settings are respected.
+- Pending source change: offers per-game **Mild** and **Strong** cooling choices in the Controller page. These cap CPU/GPU maximum clocks for the selected game or app, restore prior ceilings when it leaves, and start disabled. Lower clocks may reduce frame rate; this feature has not been built or tested on-device.
 
 ## Fan and heat
 
 Auto gives fan control to LineageOS. Quiet, Smart, Sport, Max, and custom curves drive the fan through Thor-Control. The 90°C full-speed safety response remains active. A heavy emulator can still reach high temperatures and make the fan loud on Quiet; use Auto or Smart for demanding games and reduce the emulator's workload if needed. The GPU scaling option can reduce heat when another service has unnecessarily pinned the GPU to its highest clock, but its effect depends on the game.
 
 An unplugged idle check found Quiet forcing the fan to PWM 51/255 because the USB sensor reached 43°C, even though the CPU/GPU sensors were below Quiet's first curve point. A pending source change raises that USB override threshold while unplugged and retains the powered and full-speed safety thresholds. See the [thermal findings](docs/THERMAL_FINDINGS.md); this change has not been built or tested on-device.
+
+In BOTW on Eden Duo, the CPU reached 94.7°C and the existing 90°C full-speed fan response ran at PWM 255. Cooling that workload further requires reducing chip power, such as a lower emulator render scale or the pending per-game clock ceilings. It cannot be solved by making Quiet's fan curve slower.
 
 ## Controller notes
 

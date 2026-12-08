@@ -24,6 +24,7 @@ internal class Daemon : InputWatcher.Listener {
     private val router = InputRouter(displays)
     private val controllerProfiles = ControllerProfiles()
     private val gpuScaler = GpuScaler()
+    private val thermalLimiter = ThermalLimiter()
     private val stats = StatsCollector(fan)
     private val server = SocketServer(::isAllowedUid, ::handle)
     private val input = InputWatcher(this)
@@ -142,6 +143,8 @@ internal class Daemon : InputWatcher.Listener {
         game.tick(interactive)
         gpuScaler.tick(cfg.adaptiveGpu, game.boosted)
         updateControllerProfile()
+        thermalLimiter.tick(controllerApp.ifEmpty { null }, controllerGame.ifEmpty { null }, cfg.coolingModes,
+            game.boosted && (game.options.cpu || game.options.gpu))
         gamepad.tick()
         if (tickCount % 5 == 0L) {
             val before = displays.bottomId
@@ -200,6 +203,7 @@ internal class Daemon : InputWatcher.Listener {
             game.setEnabled(false)
             controllerProfiles.shutdown()
             gpuScaler.restore()
+            thermalLimiter.restore()
             gamepad.shutdown()
             kotlin.system.exitProcess(0)
         }
@@ -422,10 +426,11 @@ internal class Daemon : InputWatcher.Listener {
         controllerApp = controllerApp,
         controllerGame = controllerGame,
         controllerGameName = controllerGameName,
-        controllerApps = (listOf(controllerApp) + cfg.controllerLayouts.keys + cfg.triggerModes.keys + recentControllerApps())
+        controllerApps = (listOf(controllerApp) + cfg.controllerLayouts.keys + cfg.triggerModes.keys + cfg.coolingModes.keys + recentControllerApps())
             .filter { it.isNotEmpty() && it != Proto.PACKAGE }.distinct(),
         controllerLayouts = cfg.controllerLayouts.toMap(),
         triggerModes = cfg.triggerModes.toMap(),
+        coolingModes = cfg.coolingModes.toMap(),
         currentLayout = controllerProfiles.currentLayout,
         currentTriggers = controllerProfiles.currentTriggers,
         adaptiveGpu = cfg.adaptiveGpu,
@@ -575,6 +580,17 @@ internal class Daemon : InputWatcher.Listener {
                             controllerProfiles.tick(controllerApp.ifEmpty { null }, controllerGame.ifEmpty { null }, cfg.controllerLayouts, cfg.triggerModes)
                             saveSoon()
                         }
+                    }
+                }
+                "cooling_mode" -> {
+                    val key = cmd.optString("key")
+                    val mode = cmd.optString("mode")
+                    if (key.isNotBlank() && key != Proto.PACKAGE && key.none { it.isWhitespace() } &&
+                        mode in listOf("", "off", "mild", "strong")) {
+                        if (mode.isEmpty()) cfg.coolingModes.remove(key) else cfg.coolingModes[key] = mode
+                        thermalLimiter.tick(controllerApp.ifEmpty { null }, controllerGame.ifEmpty { null }, cfg.coolingModes,
+                            game.boosted && (game.options.cpu || game.options.gpu))
+                        saveSoon()
                     }
                 }
                 "keep_accessibility" -> {

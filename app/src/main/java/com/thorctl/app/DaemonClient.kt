@@ -146,6 +146,9 @@ object DaemonClient {
     fun setControllerProfile(pkg: String, kind: String, value: String) =
         send(JSONObject().put("cmd", "controller_profile").put("pkg", pkg).put("kind", kind).put("value", value))
 
+    fun setCoolingMode(key: String, mode: String) =
+        send(JSONObject().put("cmd", "cooling_mode").put("key", key).put("mode", mode))
+
     fun setAdaptiveGpu(on: Boolean) = send(JSONObject().put("cmd", "adaptive_gpu").put("on", on))
 
     fun setLeds(s: LedState) {

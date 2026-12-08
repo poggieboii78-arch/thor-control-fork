@@ -37,3 +37,9 @@ At this load the pending unplugged USB threshold change still requests at least 
 On 2026-12-08, Eden Duo's `EmulationActivity` held BOTW's `.nsp` URI in its Android task. The Thor was unplugged, Quiet was selected, Game mode was off, and adaptive GPU scaling was enabled. The first active-game reading showed CPU 94.7°C, GPU 73.0°C, USB 55.6°C, battery 30°C, GPU 680 MHz at 70% reported load, discharge about 2.9 A, and fan PWM 255/255. Roughly 45 seconds later, CPU still read 94.3°C and fan PWM remained 255. This confirms the existing 90°C full-speed fan response was active. It does not by itself establish the cause of the heat or whether Eden Duo was throttling.
 
 The game was moved to Home over ADB after the second high reading. The next reading, with CocoonFE foreground, showed CPU 63.0°C, GPU 56.4°C, USB 55.0°C, and PWM 123. No clock or fan setting was changed.
+
+## Pending per-game underclock source change
+
+The Thor reports CPU hardware maxima of 2.016 GHz (policy0), 2.803 GHz (policy3), and 3.187 GHz (policy7). Its GPU advertises 680, 615, 550, 475, 401, 348, 295, 220, and 124.8 MHz steps. The new, off-by-default choices use the highest advertised step at or below 91% of each maximum for Mild and 82% for Strong. On this Thor, that would cap the GPU at 615 or 550 MHz. CPU step choices vary by policy. The module saves the previous ceilings before writing any cap and restores them on game exit, daemon restart, or module shutdown. If another component has already set a stricter ceiling, the limiter does not raise it.
+
+These are performance tradeoffs, not a proven BOTW fix. Mario used nearly all of the GPU at 680 MHz, so a GPU cap could lower its frame rate. BOTW reached 94.7°C with CPU/GPU boosts already off; a CPU cap may reduce heat but could also slow emulation. The next build needs on-device temperature and frame-rate comparisons before recommending either preset.

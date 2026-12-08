@@ -10,9 +10,9 @@ This tracks requested work. Features listed here are plans, not claims about the
 
 ## 2. Heat and fan noise
 
-- [x] Measure idle and DMC3 temperatures, GPU/CPU clocks, fan PWM, and spot battery current; record the readings in [thermal findings](THERMAL_FINDINGS.md).
+- [x] Measure idle, DMC3, Kirby, Mario, and BOTW temperatures, GPU/CPU clocks, fan PWM, and spot battery current; record the readings in [thermal findings](THERMAL_FINDINGS.md).
 - [ ] Check the pending Quiet fan change on-device, including its sound at PWM 40 versus 51, and whether GPU scaling reduces heat without hurting games.
-- [ ] Make only measured, reversible thermal changes to the Magisk module; retain the full-speed safety response.
+- [ ] Build and test the pending per-game Mild/Strong underclock choices, compare BOTW temperature and frame rate, and verify clock restoration. The source change is off by default; the full-speed fan response remains.
 
 ## 3. Remaining controller and device features
 

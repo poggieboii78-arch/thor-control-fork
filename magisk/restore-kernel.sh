@@ -2,11 +2,28 @@
 # Hand the kernel back its defaults whenever thorctld is not running:
 #  - fan trip points (saved by thorctld on first start each boot)
 #  - CPU/GPU floors raised by game mode (saved before game mode writes them)
+#  - optional per-game CPU/GPU clock ceilings
 F=/dev/thorctl/trips.orig
 if [ -f "$F" ]; then
   while read -r path value; do
     [ -n "$path" ] && [ -n "$value" ] && echo "$value" > "$path"
   done < "$F"
+fi
+
+L=/dev/thorctl/cooling.orig
+if [ -f "$L" ]; then
+  restored=1
+  while read -r path value; do
+    case "$path" in
+      /sys/devices/system/cpu/cpufreq/policy*/scaling_max_freq|/sys/class/kgsl/kgsl-3d0/devfreq/max_freq)
+        case "$value" in
+          ''|*[!0-9]*) restored=0 ;;
+          *) echo "$value" > "$path" || restored=0 ;;
+        esac
+        ;;
+    esac
+  done < "$L"
+  [ "$restored" = 1 ] && rm -f "$L"
 fi
 
 G=/dev/thorctl/game.orig

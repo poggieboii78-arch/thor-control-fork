@@ -427,6 +427,7 @@ data class DaemonState(
     val controllerApps: List<String> = emptyList(),
     val controllerLayouts: Map<String, String> = emptyMap(),
     val triggerModes: Map<String, String> = emptyMap(),
+    val coolingModes: Map<String, String> = emptyMap(),
     val currentLayout: String = "",
     val currentTriggers: String = "",
     val adaptiveGpu: Boolean = false,
@@ -460,6 +461,7 @@ data class DaemonState(
         put("controllerApps", JSONArray(controllerApps))
         put("controllerLayouts", JSONObject(controllerLayouts))
         put("triggerModes", JSONObject(triggerModes))
+        put("coolingModes", JSONObject(coolingModes))
         put("currentLayout", currentLayout)
         put("currentTriggers", currentTriggers)
         put("adaptiveGpu", adaptiveGpu)
@@ -493,6 +495,9 @@ data class DaemonState(
                     a.keys().asSequence().associateWith { a.optString(it) }
                 } ?: emptyMap(),
                 triggerModes = o.optJSONObject("triggerModes")?.let { a ->
+                    a.keys().asSequence().associateWith { a.optString(it) }
+                } ?: emptyMap(),
+                coolingModes = o.optJSONObject("coolingModes")?.let { a ->
                     a.keys().asSequence().associateWith { a.optString(it) }
                 } ?: emptyMap(),
                 currentLayout = o.optString("currentLayout"),

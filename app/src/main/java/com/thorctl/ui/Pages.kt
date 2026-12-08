@@ -568,6 +568,7 @@ fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Uni
                     Icons.Rounded.Gamepad,
                     file.substringBeforeLast('.', file)
                         .replace(Regex("\\s*\\((?:USA|Europe|Japan|World|En(?:,[A-Za-z]+)*)\\)", RegexOption.IGNORE_CASE), "")
+                        .replace(Regex("(?:\\s*\\[(?:[0-9A-Fa-f]{16}|v\\d+|Base|Update|DLC|US|EU|JP|USA|EUR|JPN)\\])+$", RegexOption.IGNORE_CASE), "")
                         .trim(),
                     rememberAppLabel(key.substringBefore('|')),
                     selectedKey == key,
@@ -576,7 +577,8 @@ fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Uni
         }
         val otherApps = apps.filter { key ->
             '|' !in key && key != state?.controllerApp &&
-                (state?.controllerLayouts?.containsKey(key) == true || state?.triggerModes?.containsKey(key) == true)
+                (state?.controllerLayouts?.containsKey(key) == true || state?.triggerModes?.containsKey(key) == true ||
+                    state?.coolingModes?.containsKey(key) == true)
         }
         if (otherApps.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
@@ -620,6 +622,19 @@ fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Uni
                 "Current system setting: ${state?.currentLayout.orEmpty()} buttons · ${state?.currentTriggers.orEmpty()} triggers",
                 style = MaterialTheme.typography.bodySmall, color = qs.textSecondary,
             )
+            Spacer(Modifier.height(12.dp))
+            Text("Cooling", style = MaterialTheme.typography.labelLarge, color = qs.text)
+            Spacer(Modifier.height(6.dp))
+            Text("Lower CPU and GPU clock ceilings for this game. It may run slower. Fan safety and system thermal limits stay active.",
+                style = MaterialTheme.typography.bodySmall, color = qs.textSecondary)
+            Spacer(Modifier.height(6.dp))
+            val coolingChoices = listOf("" to inheritLabel, "off" to "Off", "mild" to "Mild", "strong" to "Strong")
+            coolingChoices.chunked(2).forEach { choices ->
+                ConnectedChoice(choices.map { it.second }, choices.indexOfFirst { it.first == (state?.coolingModes?.get(selectedKey) ?: "") }, enabled) {
+                    DaemonClient.setCoolingMode(selectedKey, choices[it].first)
+                }
+                Spacer(Modifier.height(6.dp))
+            }
             val hasRule = state?.controllerLayouts?.containsKey(selectedKey) == true ||
                 state?.triggerModes?.containsKey(selectedKey) == true
             Spacer(Modifier.height(8.dp))

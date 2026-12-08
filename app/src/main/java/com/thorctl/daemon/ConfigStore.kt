@@ -17,6 +17,7 @@ internal class ConfigStore(private val file: File) {
     var controller: String = Proto.TARGET_FREE
     val controllerLayouts = java.util.concurrent.ConcurrentHashMap<String, String>()
     val triggerModes = java.util.concurrent.ConcurrentHashMap<String, String>()
+    val coolingModes = java.util.concurrent.ConcurrentHashMap<String, String>()
     var leds: LedState = LedState()
     var keepAccessibility: Boolean = true
     var gameOptions: GameOptions = GameOptions()
@@ -50,6 +51,13 @@ internal class ConfigStore(private val file: File) {
                     if (mode in listOf("both", "analog", "digital")) triggerModes[key] = mode
                 }
             }
+            coolingModes.clear()
+            o.optJSONObject("coolingModes")?.let { modes ->
+                for (key in modes.keys()) {
+                    val mode = modes.optString(key)
+                    if (mode in listOf("off", "mild", "strong")) coolingModes[key] = mode
+                }
+            }
             leds = LedState.fromJson(o.optJSONObject("leds"))
             keepAccessibility = o.optBoolean("keepAccessibility", true)
             gameOptions = GameOptions.fromJson(o.optJSONObject("gameOptions"))
@@ -77,6 +85,9 @@ internal class ConfigStore(private val file: File) {
                 })
                 put("triggerModes", JSONObject().apply {
                     triggerModes.forEach { (pkg, mode) -> put(pkg, mode) }
+                })
+                put("coolingModes", JSONObject().apply {
+                    coolingModes.forEach { (pkg, mode) -> put(pkg, mode) }
                 })
                 put("leds", leds.toJson())
                 put("keepAccessibility", keepAccessibility)
