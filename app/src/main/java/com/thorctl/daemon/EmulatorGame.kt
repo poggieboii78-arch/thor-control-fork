@@ -13,6 +13,11 @@ internal object EmulatorGame {
     private val dolphin = setOf("iso", "rvz", "gcm", "gcz", "ciso", "wbfs", "wia", "wad", "dol", "elf")
     private val flycast = setOf("gdi", "cdi", "chd", "cue", "bin", "zip", "7z")
     private val n64 = setOf("z64", "n64", "v64", "zip", "7z")
+    private val emulationActivityPackages = setOf(
+        "dev.eden.eden_emulator", "dev.eden.eden_emulator.nightly", "dev.igawa6.edenduo",
+        "org.citron.citron_emu", "io.github.lime3ds.android", "org.azahar_emu.azahar",
+        "org.citra.emu", "me.magnum.melonds", "me.magnum.melonds.nightly", "me.magnum.melondualds",
+    )
 
     private val formats = buildMap<String, Set<String>> {
         for (pkg in listOf("com.armsx2", "com.armsx2.nightly", "com.armsx3", "xyz.aethersx2.android", "xyz.aethersx2.tturnip")) put(pkg, disc)
@@ -31,9 +36,11 @@ internal object EmulatorGame {
         put("com.retroarch", retroArch)
     }
 
-    fun fromLaunch(pkg: String?, launchUri: String): Identity? {
+    fun fromLaunch(pkg: String?, launchUri: String, activity: String? = null): Identity? {
         val packageName = pkg ?: return null
         val allowed = formats[packageName] ?: return null
+        if (packageName in emulationActivityPackages && activity != null &&
+            !activity.endsWith("EmulationActivity") && !activity.endsWith("EmulatorActivity")) return null
         if (launchUri.isBlank() || launchUri.any { it.isWhitespace() }) return null
         val uri = try { Uri.parse(launchUri) } catch (_: Exception) { return null }
         if (uri.scheme != "content" && uri.scheme != "file") return null

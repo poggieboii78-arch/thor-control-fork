@@ -145,9 +145,18 @@ internal class FanController {
         controlTemp = filtered
         var pct = profile.percentAt(filtered)
 
-        // Charging heat: the stock zones spin the fan for a hot USB port, keep that behaviour.
+        // The Lineage USB zone starts cooling at 43 C even with no cable connected. That makes
+        // Quiet audible at idle while CPU/GPU temperatures are below its first curve point.
+        // Keep the original thresholds while USB power is present; allow a little more headroom
+        // unplugged, with an unconditional high-temperature response for the connector.
         val usbT = readMax(usbSensors)
-        if (usbT >= 45f) pct = max(pct, 40f) else if (usbT >= 43f) pct = max(pct, 20f)
+        // Treat an unavailable power-supply reading as powered, retaining the safer thresholds.
+        val unplugged = Sys.readInt("/sys/class/power_supply/usb/online") == 0
+        val usbWarm = if (unplugged) 48f else 43f
+        val usbHot = if (unplugged) 52f else 45f
+        if (usbT >= 60f) pct = 100f
+        else if (usbT >= usbHot) pct = max(pct, 40f)
+        else if (usbT >= usbWarm) pct = max(pct, 20f)
 
         // Safety net independent of the selected curve.
         if (filtered >= SAFETY_TEMP || t >= SAFETY_TEMP + 8f) pct = 100f

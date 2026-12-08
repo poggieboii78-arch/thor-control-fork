@@ -169,7 +169,7 @@ internal class Daemon : InputWatcher.Listener {
         val pkg = task?.pkg
         val game = try {
             val uri = SystemServices.recentTasks(20).firstOrNull { it.taskId == task?.taskId }?.launchUri.orEmpty()
-            EmulatorGame.fromLaunch(pkg, uri)
+            EmulatorGame.fromLaunch(pkg, uri, task?.activity)
         } catch (_: Throwable) { null }
         val appChanged = controllerApp != pkg.orEmpty()
         val gameChanged = controllerGame != game?.key.orEmpty()

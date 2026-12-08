@@ -16,6 +16,8 @@ A community fork of [timklop/thor-control](https://github.com/timklop/thor-contr
 
 Auto gives fan control to LineageOS. Quiet, Smart, Sport, Max, and custom curves drive the fan through Thor-Control. The 90°C full-speed safety response remains active. A heavy emulator can still reach high temperatures and make the fan loud on Quiet; use Auto or Smart for demanding games and reduce the emulator's workload if needed. The GPU scaling option can reduce heat when another service has unnecessarily pinned the GPU to its highest clock, but its effect depends on the game.
 
+An unplugged idle check found Quiet forcing the fan to PWM 51/255 because the USB sensor reached 43°C, even though the CPU/GPU sensors were below Quiet's first curve point. A pending source change raises that USB override threshold while unplugged and retains the powered and full-speed safety thresholds. See the [thermal findings](docs/THERMAL_FINDINGS.md); this change has not been built or tested on-device.
+
 ## Controller notes
 
 On this Thor, LineageOS exposes layout as `xbox` or `nintendo` and trigger mode as `both`, `analog`, or `digital`. If an app ignores L2/R2, try Both. If an emulator's menus move by themselves, check the idle stick and trigger readings and run **LineageOS Settings → Gamepad → Joystick calibration**. The Controller page links to those settings. Changing calibration may leave old axis values cached until you move and release the controls once.

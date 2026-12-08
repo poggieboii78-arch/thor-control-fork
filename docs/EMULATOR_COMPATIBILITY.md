@@ -33,7 +33,7 @@ The detector also reads legacy `uri` and `PATH` intent extras used by melonDS, `
 
 ## Limits
 
-- Launching a game inside an already-open emulator may keep its old task launch URI. The menu shows the detected name so it can be checked; Thor-Control does not guess from a screenshot or game process memory.
+- Launching a game inside an already-open emulator may keep its old task launch URI. For Eden, Azahar, and melonDS, the rule clears when their library activity replaces the emulation activity; a switch between games inside the same emulation activity can still retain the old URI. The menu shows the detected name so it can be checked; Thor-Control does not guess from a screenshot or game process memory.
 - Importing a ROM, firmware, or archive could look like a game launch if the emulator uses the same file URI as its task intent. Use the app default if the shown name is wrong.
 - **Vita3KPlus**, Winlator, DroidDeck, RPCSX, aPS3e, ScummVM, and other apps without a supported game-file URI still get app-wide settings. No per-title rule is claimed for them. The installed Vita3KPlus manifest exposes no `VIEW` file launch entry point.
 - The new matches require an on-device build and test. Only ARMSX2 DMC3 has been verified in the installed module so far.

@@ -132,7 +132,7 @@ internal object SystemServices {
         atm.call("focusTopTask", displayId)
     }
 
-    data class TaskDesc(val taskId: Int, val pkg: String?)
+    data class TaskDesc(val taskId: Int, val pkg: String?, val activity: String? = null)
 
     /** Top-most visible standard (non-home) root task on a display, i.e. the app the user sees. */
     fun topAppTask(displayId: Int): TaskDesc? {
@@ -144,7 +144,7 @@ internal object SystemServices {
             if (type == ACTIVITY_TYPE_STANDARD && visible) {
                 val top = field(info, "topActivity") as? android.content.ComponentName
                     ?: field(info, "baseActivity") as? android.content.ComponentName
-                return TaskDesc(field(info, "taskId") as Int, top?.packageName)
+                return TaskDesc(field(info, "taskId") as Int, top?.packageName, top?.className)
             }
         }
         return null

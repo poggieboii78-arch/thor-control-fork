@@ -2,20 +2,27 @@
 
 This tracks requested work. Features listed here are plans, not claims about the current module.
 
-## Next controller work
+## 1. Emulator compatibility
 
-- [ ] Expand the per-game controller controls into a Steam Deck-style editor. The pending file-launch detector covers more emulators; detect in-emulator game switches where an emulator exposes a reliable active title.
+- [ ] Build and test the pending file-launch detector with ARMSX2, AzaharPlus, Eden Nightly/Duo, and WatermelonDS. Keep app defaults when no reliable game ID is exposed.
+- [ ] Detect in-emulator game switches where an emulator exposes a reliable active title. Show the detected title clearly so a stale launch URI is visible.
 - [x] Add a clear way to reset a game's or app's saved layout and trigger choices (source change pending build).
-- [ ] Add controller button and axis remapping per game.
+
+## 2. Heat and fan noise
+
+- [ ] Measure temperatures, GPU/CPU clocks, fan PWM, and battery drain in idle and demanding games on this Thor.
+- [ ] Check whether Quiet's fan curve is being overridden, whether its measured noise is reasonable, and whether the GPU scaling option reduces heat without hurting games.
+- [ ] Make only measured, reversible thermal changes to the Magisk module; retain the full-speed safety response.
+
+## 3. Remaining controller and device features
+
+- [ ] Expand per-game controls into a Steam Deck-style editor with button and axis remapping.
 - [ ] Add touch-game mapping with the stock Thor mapper's useful features. Compare stock behavior first, then implement and test each mapping type on-device.
 - [ ] Add configurable haptic feedback, including subtle feedback when a trigger is pressed. Check the Thor's haptic device capabilities and keep feedback off unless explicitly enabled.
 - [ ] Merge the CocoonFE Advanced Device Control fix from the user's repository after reviewing its code and license. Investigate screenshot support separately.
 
-## Other device issues
-
 - [ ] Make SleepManager detect the lid on this LineageOS setup. Its 0.8.1 code cannot read the ROM's protected input sysfs and device nodes; investigate an Android hall-sensor fallback or a narrowly scoped bridge.
 - [ ] Investigate Eden's rotated gyro controls without changing the sensor orientation for other apps.
-- [ ] After emulator compatibility and the next roadmap feature, continue fan noise and thermal testing on real hardware, including the new GPU scaling option.
 - [ ] Check memory use on the 8 GB model and remove measurable overhead where possible.
 - [ ] Restore stock-style OLED protection on LineageOS where feasible: investigate pixel shifting on both screens and a safe pixel refresh or cleanup option. Confirm the panel and display interfaces before implementing either feature.
 
