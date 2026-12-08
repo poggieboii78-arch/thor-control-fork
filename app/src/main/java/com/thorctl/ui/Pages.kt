@@ -492,7 +492,7 @@ private fun Swatch(rgb: Int, selected: Boolean, enabled: Boolean, onClick: () ->
 
 @Composable
 fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
+    val qs = qsColors()
     val enabled = state != null
     val context = LocalContext.current
     val cur = state?.controller ?: Proto.TARGET_FREE
@@ -508,7 +508,7 @@ fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Uni
             onClick = onGamepad,
         )
         Spacer(Modifier.height(12.dp))
-        Text("Choose which screen receives the built-in controller.", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+        Text("Choose which screen receives the built-in controller.", style = MaterialTheme.typography.bodyMedium, color = qs.textSecondary)
         Spacer(Modifier.height(12.dp))
         OptionTile(Icons.Rounded.TouchApp, "Follow focus", "Goes to whichever screen you touched last", cur == Proto.TARGET_FREE) {
             DaemonClient.setController(Proto.TARGET_FREE)
@@ -522,12 +522,12 @@ fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Uni
             DaemonClient.setController(Proto.TARGET_BOTTOM)
         }
         Spacer(Modifier.height(20.dp))
-        Text("Game controls", style = MaterialTheme.typography.titleSmall, color = cs.primary)
+        Text("Game controls", style = MaterialTheme.typography.titleSmall, color = qs.text)
         Spacer(Modifier.height(8.dp))
         Text(
             "Set the game playing now. Its choices load automatically next time you launch it. You can also set a default for its app.",
             style = MaterialTheme.typography.bodySmall,
-            color = cs.onSurfaceVariant,
+            color = qs.textSecondary,
         )
         val activeGame = state?.controllerGame.orEmpty()
         var chosenKey by remember(activeGame) { mutableStateOf("") }
@@ -560,7 +560,7 @@ fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Uni
         val savedGames = apps.filter { '|' in it && it != activeGame }
         if (savedGames.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
-            Text("Saved games", style = MaterialTheme.typography.labelLarge)
+            Text("Saved games", style = MaterialTheme.typography.labelLarge, color = qs.text)
             savedGames.forEach { key ->
                 val file = android.net.Uri.parse(key.substringAfter('|')).lastPathSegment.orEmpty().substringAfterLast('/')
                 Spacer(Modifier.height(6.dp))
@@ -572,10 +572,13 @@ fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Uni
                 ) { chosenKey = key }
             }
         }
-        val otherApps = apps.filter { '|' !in it && it != state?.controllerApp }
+        val otherApps = apps.filter { key ->
+            '|' !in key && key != state?.controllerApp &&
+                (state?.controllerLayouts?.containsKey(key) == true || state?.triggerModes?.containsKey(key) == true)
+        }
         if (otherApps.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
-            Text("Other apps", style = MaterialTheme.typography.labelLarge)
+            Text("Saved app defaults", style = MaterialTheme.typography.labelLarge, color = qs.text)
             otherApps.forEach { key ->
                 Spacer(Modifier.height(6.dp))
                 OptionTile(
@@ -588,11 +591,11 @@ fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Uni
         }
         if (apps.isEmpty()) {
             Spacer(Modifier.height(8.dp))
-            Text("Open a game to add a controller rule.", color = cs.onSurfaceVariant)
+            Text("Open a game to add a controller rule.", color = qs.textSecondary)
         }
         if (selectedKey.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
-            Text("Button layout", style = MaterialTheme.typography.labelLarge)
+            Text("Button layout", style = MaterialTheme.typography.labelLarge, color = qs.text)
             Spacer(Modifier.height(6.dp))
             val inheritLabel = if ('|' in selectedKey) "Use app setting" else "Unchanged"
             val layouts = listOf("" to inheritLabel, "xbox" to "Xbox", "nintendo" to "Nintendo")
@@ -600,9 +603,9 @@ fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Uni
                 DaemonClient.setControllerProfile(selectedKey, "layout", layouts[it].first)
             }
             Spacer(Modifier.height(12.dp))
-            Text("Triggers", style = MaterialTheme.typography.labelLarge)
+            Text("Triggers", style = MaterialTheme.typography.labelLarge, color = qs.text)
             Spacer(Modifier.height(6.dp))
-            Text("Both sends analog values and button presses. Try it when a game ignores L2 or R2.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+            Text("Both sends analog values and button presses. Try it when a game ignores L2 or R2.", style = MaterialTheme.typography.bodySmall, color = qs.textSecondary)
             Spacer(Modifier.height(6.dp))
             val triggerChoices = listOf("" to inheritLabel, "both" to "Both", "analog" to "Analog", "digital" to "Digital")
             triggerChoices.chunked(2).forEach { choices ->
@@ -613,7 +616,7 @@ fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Uni
             }
             Text(
                 "Current system setting: ${state?.currentLayout.orEmpty()} buttons · ${state?.currentTriggers.orEmpty()} triggers",
-                style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall, color = qs.textSecondary,
             )
         }
         Spacer(Modifier.height(12.dp))
