@@ -194,7 +194,7 @@ internal object SystemServices {
     // ---- Recent tasks ---------------------------------------------------------------------
 
     /** displayId is -1 for a task that is no longer running (it is restored when opened). */
-    data class RecentTask(val taskId: Int, val pkg: String, val displayId: Int, val visible: Boolean, val running: Boolean)
+    data class RecentTask(val taskId: Int, val pkg: String, val displayId: Int, val visible: Boolean, val running: Boolean, val launchUri: String = "")
 
     /** Most recent first, as the system's recents list (home and excluded tasks are left out). */
     fun recentTasks(max: Int): List<RecentTask> {
@@ -211,6 +211,7 @@ internal object SystemServices {
                 displayId = field(info, "displayId") as? Int ?: -1,
                 visible = field(info, "isVisible") as? Boolean ?: false,
                 running = field(info, "isRunning") as? Boolean ?: false,
+                launchUri = (field(info, "baseIntent") as? android.content.Intent)?.dataString.orEmpty(),
             )
         }
     }

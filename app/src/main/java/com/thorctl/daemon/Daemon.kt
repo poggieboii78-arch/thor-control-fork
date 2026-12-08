@@ -70,6 +70,8 @@ internal class Daemon : InputWatcher.Listener {
     private var lastInteractive = true
     private var tickCount = 0L
     private var controllerApp = ""
+    private var controllerGame = ""
+    private var controllerGameName = ""
     private var saveTask: ScheduledFuture<*>? = null
 
     fun run() {
@@ -154,20 +156,34 @@ internal class Daemon : InputWatcher.Listener {
 
     @Synchronized
     private fun updateControllerProfile() {
-        val pkg = try {
+        val task = try {
             val focusedId = SystemServices.focusedDisplayId()
-            val focused = if (focusedId >= 0) SystemServices.topAppTask(focusedId)?.pkg else null
-            val top = SystemServices.topAppTask(displays.topId)?.pkg
-            if (focused != null && focused != Proto.PACKAGE) focused
-            else if (top != null && top != Proto.PACKAGE) top
-            else SystemServices.topAppTask(displays.bottomId)?.pkg?.takeIf { it != Proto.PACKAGE }
+            val focused = if (focusedId >= 0) SystemServices.topAppTask(focusedId) else null
+            val top = SystemServices.topAppTask(displays.topId)
+            if (focused?.pkg != null && focused.pkg != Proto.PACKAGE) focused
+            else if (top?.pkg != null && top.pkg != Proto.PACKAGE) top
+            else SystemServices.topAppTask(displays.bottomId)?.takeIf { it.pkg != Proto.PACKAGE }
         } catch (_: Throwable) {
             null
         }
+        val pkg = task?.pkg
+        val game = if (pkg == "com.armsx2.nightly" || pkg == "com.armsx2") {
+            try {
+                val uri = SystemServices.recentTasks(20).firstOrNull { it.taskId == task?.taskId }?.launchUri.orEmpty()
+                val filename = android.net.Uri.parse(uri).lastPathSegment.orEmpty().substringAfterLast('/')
+                val extension = filename.substringAfterLast('.', "").lowercase()
+                if (extension in setOf("iso", "chd", "cso", "bin", "cue", "zso", "img"))
+                    Pair("$pkg|$uri", filename.substringBeforeLast('.'))
+                else null
+            } catch (_: Throwable) { null }
+        } else null
         val appChanged = controllerApp != pkg.orEmpty()
+        val gameChanged = controllerGame != game?.first.orEmpty()
         controllerApp = pkg.orEmpty()
-        val ruleChanged = controllerProfiles.tick(pkg, cfg.controllerLayouts, cfg.triggerModes)
-        if (appChanged || ruleChanged) broadcastState()
+        controllerGame = game?.first.orEmpty()
+        controllerGameName = game?.second.orEmpty()
+        val ruleChanged = controllerProfiles.tick(pkg, controllerGame.ifEmpty { null }, cfg.controllerLayouts, cfg.triggerModes)
+        if (appChanged || gameChanged || ruleChanged) broadcastState()
     }
 
     /**
@@ -410,6 +426,8 @@ internal class Daemon : InputWatcher.Listener {
         game = game.state(),
         gamepad = gamepad.state,
         controllerApp = controllerApp,
+        controllerGame = controllerGame,
+        controllerGameName = controllerGameName,
         controllerApps = (listOf(controllerApp) + cfg.controllerLayouts.keys + cfg.triggerModes.keys + recentControllerApps())
             .filter { it.isNotEmpty() && it != Proto.PACKAGE }.distinct(),
         controllerLayouts = cfg.controllerLayouts.toMap(),
@@ -560,7 +578,7 @@ internal class Daemon : InputWatcher.Listener {
                         }
                         if (rules != null && value in allowed) {
                             if (value.isEmpty()) rules.remove(pkg) else rules[pkg] = value
-                            controllerProfiles.tick(controllerApp.ifEmpty { null }, cfg.controllerLayouts, cfg.triggerModes)
+                            controllerProfiles.tick(controllerApp.ifEmpty { null }, controllerGame.ifEmpty { null }, cfg.controllerLayouts, cfg.triggerModes)
                             saveSoon()
                         }
                     }

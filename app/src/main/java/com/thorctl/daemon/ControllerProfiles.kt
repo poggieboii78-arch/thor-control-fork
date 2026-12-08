@@ -10,7 +10,7 @@ internal class ControllerProfiles {
     private val triggers = Knob("/sys/class/moorechip-joystick/joystick/triggers", setOf("both", "analog", "digital"))
     private val saved = LinkedHashMap<String, String>()
     private val origFile = File(FanController.STATE_DIR, "controller.orig")
-    private var activePackage: String? = null
+    private var activeRule: Pair<String?, String?>? = null
 
     /** Restore any override left by a daemon crash, before reading new baseline values. */
     fun init() {
@@ -31,17 +31,19 @@ internal class ControllerProfiles {
     }
 
     /** Called every two seconds; no writes when the foreground package and nodes are unchanged. */
-    fun tick(pkg: String?, layouts: Map<String, String>, modes: Map<String, String>): Boolean {
+    fun tick(pkg: String?, gameKey: String?, layouts: Map<String, String>, modes: Map<String, String>): Boolean {
         if (origFile.exists() && saved.isEmpty()) return false // A failed crash recovery still owns this file.
-        val next = pkg?.takeIf { it in layouts || it in modes }
-        val changed = next != activePackage
+        val layoutKey = gameKey?.takeIf { it in layouts } ?: pkg?.takeIf { it in layouts }
+        val triggerKey = gameKey?.takeIf { it in modes } ?: pkg?.takeIf { it in modes }
+        val next = if (layoutKey == null && triggerKey == null) null else Pair(layoutKey, triggerKey)
+        val changed = next != activeRule
         if (changed) {
             if (!restore()) return false
-            activePackage = next
+            activeRule = next
         }
         if (next != null) {
-            apply(layout, layouts[next])
-            apply(triggers, modes[next])
+            apply(layout, layoutKey?.let { layouts[it] })
+            apply(triggers, triggerKey?.let { modes[it] })
         }
         return changed
     }
@@ -76,7 +78,6 @@ internal class ControllerProfiles {
 
     fun shutdown() = restore()
 
-    val activeApp: String get() = activePackage.orEmpty()
     val currentLayout: String get() = Sys.read(layout.path).orEmpty()
     val currentTriggers: String get() = Sys.read(triggers.path).orEmpty()
 }

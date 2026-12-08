@@ -422,6 +422,8 @@ data class DaemonState(
     val game: GameState = GameState(),
     val gamepad: GamepadState = GamepadState(),
     val controllerApp: String = "",
+    val controllerGame: String = "",
+    val controllerGameName: String = "",
     val controllerApps: List<String> = emptyList(),
     val controllerLayouts: Map<String, String> = emptyMap(),
     val triggerModes: Map<String, String> = emptyMap(),
@@ -453,6 +455,8 @@ data class DaemonState(
         put("game", game.toJson())
         put("gamepad", gamepad.toJson())
         put("controllerApp", controllerApp)
+        put("controllerGame", controllerGame)
+        put("controllerGameName", controllerGameName)
         put("controllerApps", JSONArray(controllerApps))
         put("controllerLayouts", JSONObject(controllerLayouts))
         put("triggerModes", JSONObject(triggerModes))
@@ -480,6 +484,8 @@ data class DaemonState(
                 game = GameState.fromJson(o.optJSONObject("game")),
                 gamepad = GamepadState.fromJson(o.optJSONObject("gamepad")),
                 controllerApp = o.optString("controllerApp"),
+                controllerGame = o.optString("controllerGame"),
+                controllerGameName = o.optString("controllerGameName"),
                 controllerApps = o.optJSONArray("controllerApps")?.let { a ->
                     (0 until a.length()).map { a.optString(it) }
                 } ?: emptyList(),

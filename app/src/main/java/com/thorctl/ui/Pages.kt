@@ -85,6 +85,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.thorctl.app.BluetoothGamepad
 import com.thorctl.app.DaemonClient
@@ -521,45 +522,92 @@ fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Uni
             DaemonClient.setController(Proto.TARGET_BOTTOM)
         }
         Spacer(Modifier.height(20.dp))
-        Text("Controller per app", style = MaterialTheme.typography.titleSmall, color = cs.primary)
+        Text("Game controls", style = MaterialTheme.typography.titleSmall, color = cs.primary)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Open a game, then choose its button layout and trigger mode here. Saved choices apply automatically, even with game mode off.",
+            "Set the game playing now. Its choices load automatically next time you launch it. You can also set a default for its app.",
             style = MaterialTheme.typography.bodySmall,
             color = cs.onSurfaceVariant,
         )
-        var chosenPkg by remember { mutableStateOf("") }
-        val selectedPkg = chosenPkg.ifEmpty { state?.controllerApp.orEmpty() }
+        val activeGame = state?.controllerGame.orEmpty()
+        var chosenKey by remember(activeGame) { mutableStateOf("") }
+        val selectedKey = chosenKey.ifEmpty { activeGame.ifEmpty { state?.controllerApp.orEmpty() } }
         val apps = state?.controllerApps.orEmpty()
+        if (activeGame.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            OptionTile(
+                Icons.Rounded.Gamepad,
+                "${state?.controllerGameName.orEmpty()} controls",
+                "Playing now · settings for this game",
+                selectedKey == activeGame,
+            ) { chosenKey = activeGame }
+            Spacer(Modifier.height(8.dp))
+            OptionTile(
+                Icons.Rounded.Gamepad,
+                "${rememberAppLabel(state?.controllerApp.orEmpty())} defaults",
+                "Used by games without their own setting",
+                selectedKey == state?.controllerApp,
+            ) { chosenKey = state?.controllerApp.orEmpty() }
+        } else if (state?.controllerApp?.isNotEmpty() == true) {
+            Spacer(Modifier.height(8.dp))
+            OptionTile(
+                Icons.Rounded.Gamepad,
+                "${rememberAppLabel(state?.controllerApp.orEmpty())} controls",
+                "App playing now",
+                selectedKey == state?.controllerApp,
+            ) { chosenKey = state?.controllerApp.orEmpty() }
+        }
+        val savedGames = apps.filter { '|' in it && it != activeGame }
+        if (savedGames.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            Text("Saved games", style = MaterialTheme.typography.labelLarge)
+            savedGames.forEach { key ->
+                val file = android.net.Uri.parse(key.substringAfter('|')).lastPathSegment.orEmpty().substringAfterLast('/')
+                Spacer(Modifier.height(6.dp))
+                OptionTile(
+                    Icons.Rounded.Gamepad,
+                    file.substringBeforeLast('.', file),
+                    rememberAppLabel(key.substringBefore('|')),
+                    selectedKey == key,
+                ) { chosenKey = key }
+            }
+        }
+        val otherApps = apps.filter { '|' !in it && it != state?.controllerApp }
+        if (otherApps.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            Text("Other apps", style = MaterialTheme.typography.labelLarge)
+            otherApps.forEach { key ->
+                Spacer(Modifier.height(6.dp))
+                OptionTile(
+                    Icons.Rounded.Gamepad,
+                    rememberAppLabel(key),
+                    "App default",
+                    selectedKey == key,
+                ) { chosenKey = key }
+            }
+        }
         if (apps.isEmpty()) {
             Spacer(Modifier.height(8.dp))
             Text("Open a game to add a controller rule.", color = cs.onSurfaceVariant)
-        } else {
-            apps.forEach { pkg ->
-                val appName = rememberAppLabel(pkg)
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(selected = selectedPkg == pkg, onClick = { chosenPkg = pkg })
-                    Text(appName, Modifier.clickable { chosenPkg = pkg }.weight(1f), maxLines = 1)
-                }
-            }
         }
-        if (selectedPkg.isNotEmpty()) {
+        if (selectedKey.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
-            Text("Button layout for ${rememberAppLabel(selectedPkg)}", style = MaterialTheme.typography.labelLarge)
+            Text("Button layout", style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.height(6.dp))
-            val layouts = listOf("" to "Unchanged", "xbox" to "Xbox", "nintendo" to "Nintendo")
-            ConnectedChoice(layouts.map { it.second }, layouts.indexOfFirst { it.first == (state?.controllerLayouts?.get(selectedPkg) ?: "") }, enabled) {
-                DaemonClient.setControllerProfile(selectedPkg, "layout", layouts[it].first)
+            val inheritLabel = if ('|' in selectedKey) "Use app setting" else "Unchanged"
+            val layouts = listOf("" to inheritLabel, "xbox" to "Xbox", "nintendo" to "Nintendo")
+            ConnectedChoice(layouts.map { it.second }, layouts.indexOfFirst { it.first == (state?.controllerLayouts?.get(selectedKey) ?: "") }, enabled) {
+                DaemonClient.setControllerProfile(selectedKey, "layout", layouts[it].first)
             }
             Spacer(Modifier.height(12.dp))
             Text("Triggers", style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.height(6.dp))
             Text("Both sends analog values and button presses. Try it when a game ignores L2 or R2.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             Spacer(Modifier.height(6.dp))
-            val triggerChoices = listOf("" to "Unchanged", "both" to "Both", "analog" to "Analog", "digital" to "Digital")
+            val triggerChoices = listOf("" to inheritLabel, "both" to "Both", "analog" to "Analog", "digital" to "Digital")
             triggerChoices.chunked(2).forEach { choices ->
-                ConnectedChoice(choices.map { it.second }, choices.indexOfFirst { it.first == (state?.triggerModes?.get(selectedPkg) ?: "") }, enabled) {
-                    DaemonClient.setControllerProfile(selectedPkg, "triggers", choices[it].first)
+                ConnectedChoice(choices.map { it.second }, choices.indexOfFirst { it.first == (state?.triggerModes?.get(selectedKey) ?: "") }, enabled) {
+                    DaemonClient.setControllerProfile(selectedKey, "triggers", choices[it].first)
                 }
                 Spacer(Modifier.height(6.dp))
             }
@@ -605,8 +653,8 @@ private fun OptionTile(icon: ImageVector, title: String, desc: String, selected:
         ) { Icon(icon, null, tint = iconFg) }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium), color = qs.text)
-            Text(desc, style = MaterialTheme.typography.bodySmall, color = qs.textSecondary)
+            Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium), color = qs.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(desc, style = MaterialTheme.typography.bodySmall, color = qs.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         RadioButton(selected = selected, onClick = onClick)
     }

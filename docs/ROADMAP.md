@@ -4,7 +4,7 @@ This tracks requested work. Features listed here are plans, not claims about the
 
 ## Next controller work
 
-- [ ] Expand the per-game controller controls into a Steam Deck-style editor. The existing per-app Xbox/Nintendo layout and trigger mode are the starting point.
+- [ ] Expand the per-game controller controls into a Steam Deck-style editor. Named ARMSX2 file-launch rules for Xbox/Nintendo layout and trigger mode are the starting point; detect in-emulator game switches as well.
 - [ ] Add controller button and axis remapping per game, with a clear way to reset a game's changes.
 - [ ] Add touch-game mapping with the stock Thor mapper's useful features. Compare stock behavior first, then implement and test each mapping type on-device.
 - [ ] Add configurable haptic feedback, including subtle feedback when a trigger is pressed. Check the Thor's haptic device capabilities and keep feedback off unless explicitly enabled.
@@ -12,7 +12,7 @@ This tracks requested work. Features listed here are plans, not claims about the
 
 ## Other device issues
 
-- [ ] Make SleepManager detect the lid on this LineageOS setup, if its input access can be fixed without breaking sleep behavior.
+- [ ] Make SleepManager detect the lid on this LineageOS setup. Its 0.8.1 code cannot read the ROM's protected input sysfs and device nodes; investigate an Android hall-sensor fallback or a narrowly scoped bridge.
 - [ ] Investigate Eden's rotated gyro controls without changing the sensor orientation for other apps.
 - [ ] Continue fan noise and thermal testing on real hardware, including the new GPU scaling option.
 - [ ] Check memory use on the 8 GB model and remove measurable overhead where possible.
@@ -22,4 +22,4 @@ This tracks requested work. Features listed here are plans, not claims about the
 
 - [ ] Consider a modular bottom-screen menu if the control editor makes the current layout hard to navigate. This is optional.
 
-The fork now has a distinct Android package ID for its signing migration. CI artifacts use temporary debug keys; the local signing script uses a persistent fork key without uploading it. A signed module zip has passed archive and APK signature checks. The updated module remains untested on-device.
+The fork has a distinct Android package ID. CI artifacts use temporary debug keys; the local signing script uses a persistent fork key without uploading it. Version `2.3.0-fork.2` was installed and checked on-device. Later changes require another build and test.
