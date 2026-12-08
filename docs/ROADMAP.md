@@ -20,7 +20,7 @@ This tracks requested work. Features listed here are plans, not claims about the
 - [ ] Expand per-game controls into a Steam Deck-style editor with button and axis remapping.
 - [ ] Add touch-game mapping with the stock Thor mapper's useful features. Compare stock behavior first, then implement and test each mapping type on-device.
 - [ ] Build and verify the optional L2/R2 vibration toggle on the Thor. The source change uses Android’s short tick and defaults to off.
-- [ ] Merge the CocoonFE Advanced Device Control fix from the user's repository after reviewing its code and license. Investigate screenshot support separately.
+- [ ] Verify Cocoon Enhanced Device Access on a build that bundles the XSU helper. Trace the screenshot shortcut separately.
 
 - [ ] Make SleepManager detect the lid on this LineageOS setup. Its 0.8.1 code cannot read the ROM's protected input sysfs and device nodes; investigate an Android hall-sensor fallback or a narrowly scoped bridge.
 - [ ] Investigate Eden's rotated gyro controls without changing the sensor orientation for other apps.
@@ -32,3 +32,9 @@ This tracks requested work. Features listed here are plans, not claims about the
 - [ ] Consider a modular bottom-screen menu if the control editor makes the current layout hard to navigate. This is optional.
 
 The fork has a distinct Android package ID. CI artifacts use temporary debug keys; the local signing script uses a persistent fork key without uploading it. Version `2.3.0-fork.5` is installed. Wider emulator detection and reset controls are built but still need menu checks. See the [emulator compatibility matrix](EMULATOR_COMPATIBILITY.md).
+
+## CocoonFE integration
+
+Thor-Control now packages the [Cocoon XSU compatibility helper](https://github.com/poggieboii78-arch/lineage-cocoon-fix). Cocoon discovers the executable at `/product/bin/xsu` and passes a single dispatcher command. The dispatcher launches Cocoon’s bundled device access helper and reports its operation status back to Cocoon. Magisk still handles the root authorization.
+
+After installing a build containing the helper, disable the separate Cocoon XSU module and reboot. Verify Enhanced Device Access and a shortcut with Thor-Control as the sole provider before removing the old module. Screenshot capture and saving through Cocoon still need a separate check. Android’s capture command succeeded on both physical displays in the current setup.

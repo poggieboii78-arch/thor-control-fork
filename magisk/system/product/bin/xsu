@@ -1,0 +1,9 @@
+#!/system/bin/sh
+
+# Cocoon 3.11 passes exactly one argument: a generated dispatcher command.
+# Execute it as root and preserve the command's exit status.
+if [ "$#" -ne 1 ]; then
+    exit 2
+fi
+
+exec /product/bin/su -c "$1"
