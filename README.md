@@ -1,71 +1,65 @@
 # thor-control-fork
 
-A community fork of [timklop/thor-control](https://github.com/timklop/thor-control) for the AYN Thor on LineageOS 24 (Android 17). It is a **Magisk module**: the zip installs a root daemon and a system APK that draws the bottom-screen menu. This fork is experimental and is not affiliated with AYN, LineageOS, or the upstream project.
+A fork of [thor-control](https://github.com/timklop/thor-control) that aims to bring the AYN Thor on LineageOS closer to stock, fix device quirks, and add useful controls. It combines a Magisk module, a root service, and a bottom-screen control menu in one package. This is an independent, experimental project; it is not affiliated with AYN, LineageOS, or the upstream project.
 
-## What it does
+## What this fork adds
 
-- Opens a control menu on the bottom screen with the AYN button.
-- Controls top and bottom brightness separately, controller routing, RGB stick lights, and fan profiles.
-- Provides Game mode, recent apps, a dual-screen keyboard, and USB/Bluetooth gamepad mode.
-- Applies the upstream memory-saving system tweaks, including zram compression and stopping unused services.
-- Offers per-app and per-game **Xbox or Nintendo button layout** and **Both, Analog, or Digital triggers** in the Controller page. ARMSX2 games launched from an ISO or other supported disc file get their own named control tile; app defaults apply when a game has no override. Rules use LineageOS AynParts' joystick nodes and restore the previous settings when you leave an app.
-- Offers **Allow GPU to scale** in the Game mode page. This releases a forced maximum GPU *minimum* clock when Game mode is not boosting. It does not cap the maximum GPU clock. The previous minimum is saved and restored when the option or module is disabled.
-- Keeps CPU and GPU full-speed boosts opt-in on fresh installs. Existing saved settings are respected.
+Alongside the original Thor-Control menu and device controls, the fork adds:
 
-## Fan and heat
+- **Per-app and per-game controller choices:** save Xbox or Nintendo layouts and trigger modes for individual apps and supported emulator launches. You can also enable optional L2/R2 vibration.
+- **Game mode options:** optional charging separation, GPU scaling, and per-game CPU/GPU cooling presets, with these settings grouped in the Game mode menu.
+- **Display controls and fixes:** a 60/120 Hz choice for both screens and a fix for brightness sliders jumping during adjustment.
+- **Cocoon compatibility:** a bundled XSU shim for Enhanced Device Access, so a separate XSU module is not needed. The tested patched Home-preview helper is local and is not included in the public release.
+- **Fan tuning and bug investigation:** a Quiet fan adjustment for light unplugged use, plus documented heat, charging, and emulator compatibility findings. The full-speed fan safety response remains in place.
 
-Auto gives fan control to LineageOS. Quiet, Smart, Sport, Max, and custom curves drive the fan through Thor-Control. The 90°C full-speed safety response remains active. A heavy emulator can still reach high temperatures and make the fan loud on Quiet; use Auto or Smart for demanding games and reduce the emulator's workload if needed. The GPU scaling option can reduce heat when another service has unnecessarily pinned the GPU to its highest clock, but its effect depends on the game.
+Fork.9 is the current release. Some changes remain experimental or need more testing; the details and limitations are below.
 
-## Controller notes
+## Roadmap
 
-On this Thor, LineageOS exposes layout as `xbox` or `nintendo` and trigger mode as `both`, `analog`, or `digital`. If an app ignores L2/R2, try Both. If an emulator's menus move by themselves, check the idle stick and trigger readings and run **LineageOS Settings → Gamepad → Joystick calibration**. The Controller page links to those settings. Changing calibration may leave old axis values cached until you move and release the controls once.
+The full [roadmap](https://github.com/poggieboii78-arch/thor-control-fork/blob/codex/signing-migration/docs/ROADMAP.md) separates fixes from new features and records what still needs testing. Current priorities include charging separation, emulator compatibility, fan and heat research, SleepManager lid detection, and memory use. Planned features include controller and touch mapping and investigation of OLED protection. Cocoon's delayed previews and wider Advanced Device Access compatibility are also on the roadmap.
 
-The lid switch is present as `SW_LID` on `gpio-keys`, and Android also exposes a hall-effect sensor. Thor-Control can read the switch as root. **SleepManager lid detection is not fixed by this fork yet**: SleepManager 0.8.1 checks sysfs and `/dev/input`, which this ROM's SELinux policy blocks for ordinary apps. A compatible fix needs a sensor-service fallback in SleepManager or a narrowly scoped bridge; granting every app access to raw input devices is not an acceptable default. Eden's rotated gyro controls are also an Eden-side issue; changing the Thor-wide sensor orientation would affect other apps.
+## What's implemented
 
-ARMSX2 game detection uses the game file URI in its Android launch task. It works for games launched through a file intent (as observed with CocoonFE and DMC3). Switching games entirely inside an existing ARMSX2 task may leave that launch URI unchanged, so confirm the displayed game name before relying on its automatic rule.
+- **Bottom-screen controls:** open the menu with the AYN button; adjust each screen's brightness, fan profiles, RGB lights, controller routing, and other device options.
+- **Display refresh:** choose 60 or 120 Hz in Game mode settings for the built-in screens. The user has confirmed the existing control works on the test device.
+- **Game mode:** optional CPU/GPU boosts, GPU scaling, app cleanup, fan selection, and per-game cooling presets. Clock limits and fan settings are restored when the corresponding control is released. Cooling presets are optional and their effectiveness varies by game.
+- **Charging separation:** an optional Game mode setting requests a pause in battery charging when Game mode is enabled and USB power is connected. Normal charging is requested when Game mode or the option is disabled, power is disconnected, or the battery falls below 20%. The user confirmed separation worked in fork.9. In that release it can stay active even when no game is open. An untested development change for fork.10 adds a visible-game condition; game detection may also identify a non-game app as a game.
+- **Controller settings:** per-app and, for supported emulator launches, per-game Xbox/Nintendo layouts and trigger modes, plus optional L2/R2 vibration. Game-specific detection depends on the emulator's launch information; see the [compatibility matrix](https://github.com/poggieboii78-arch/thor-control-fork/blob/codex/signing-migration/docs/EMULATOR_COMPATIBILITY.md).
+- **Other controls:** a dual-screen keyboard, recent apps, USB/Bluetooth gamepad mode, and inherited system memory tweaks. A recents image-cleanup fix in fork.10 has been built but not measured on-device.
+- **Cocoon:** the module includes an XSU compatibility shim for Enhanced Device Access. Closing apps and Home previews worked in testing with a locally patched Cocoon 3.12 helper. The public release does **not** contain that patched helper; the stock helper may not produce the same preview. See [Cocoon preview findings](https://github.com/poggieboii78-arch/thor-control-fork/blob/codex/signing-migration/docs/COCOON_HOME_PREVIEW.md).
 
-Touch-game button mapping is not implemented yet.
+### Install
 
-## Install and update
+Requires an AYN Thor running LineageOS 24 and Magisk. Download the signed Magisk ZIP from [Releases](https://github.com/poggieboii78-arch/thor-control-fork/releases), install it through **Magisk → Modules → Install from storage**, and reboot. Disable a standalone Cocoon XSU module if using this module's shim. The fork uses a different Android package ID from upstream, so keyboard and accessibility selections may need to be switched after migration. Settings are stored in `/data/adb/thorctl/config.json`.
 
-Requires an AYN Thor with LineageOS 24, Magisk, and a compatible signed build. Build this fork with JDK 17 and the Android SDK:
+To build from source, configure JDK 17 and the Android SDK, then run `./build-module.sh`. The output is `out/ThorControl-magisk.zip`. Updates require a compatible APK signing key: CI may use a temporary debug key, while the fork's release APKs are signed locally. See [`tools/sign-ci-module.sh`](https://github.com/poggieboii78-arch/thor-control-fork/blob/codex/signing-migration/tools/sign-ci-module.sh).
 
-```sh
-./build-module.sh
-```
+## What's planned
 
-This produces `out/ThorControl-magisk.zip`. Once its APK signature is compatible with your installation, install it from **Magisk → Modules → Install from storage**, then reboot. The AYN button opens the menu. Thor Keyboard can be selected in Android keyboard settings. The module keeps its settings in `/data/adb/thorctl/config.json`.
+- Better emulator and in-emulator game detection.
+- SleepManager lid compatibility and an investigation of Eden's rotated gyro.
+- More research into heat, fan noise, battery behavior, and memory use.
+- A controller mapping editor and touch mapping with stock-like functionality.
+- Investigate safe OLED protection options on both screens.
+- Improve Cocoon's delayed previews and wider Advanced Device Access compatibility.
 
-The [GitHub Actions build](.github/workflows/build-module.yml) produces a downloadable Magisk zip as a workflow artifact. The fork uses the Android package ID `io.github.poggieboii78arch.thorcontrol`, separate from the original `com.thorctl`, because the original APK's signing key is unavailable. The Magisk module ID and `/data/adb/thorctl/config.json` stay the same. Android keyboard and accessibility selections will need to be switched to the fork app after migration.
-
-CI currently falls back to a temporary debug signing key. Its artifact is a **test build**, not an install-ready update: later CI runs would use different keys and could not update it. A persistent fork key is kept locally and is not uploaded to GitHub. The CI zip can be re-signed locally with [`tools/sign-ci-module.sh`](tools/sign-ci-module.sh), which signs and verifies both APKs using that key. Back up the key and password; losing them prevents future updates under this package ID. Fork version `2.3.0-fork.3` was installed on the user's Thor; the daemon, menu, saved settings and DMC3 game-file detection were checked after reboot.
-
-To remove the fork, disable or remove it in Magisk and reboot. The module restores saved fan trips, clock settings, controller overrides, and stopped services as it exits.
-
-## Useful controls
-
-| Shortcut | Action |
-|---|---|
-| AYN | Open or close the bottom-screen menu |
-| AYN + D-pad up/down | Route controller to top/bottom screen |
-| AYN + D-pad left/right | Follow focus |
-| AYN + B/X | Move app down/up |
-| AYN + Y | Toggle Game mode |
-| AYN + L1/R1 | Bottom brightness |
-| AYN + L2/R2 | Top brightness |
-| Hold Home | Recent apps |
-
-See [How it works](docs/HOW-IT-WORKS.md) for implementation details inherited from upstream. Logs are in `/data/adb/thorctl/daemon.log` and `logcat -s thorctld`.
-
-## Status and risk
-
-This fork changes hardware controls and system behavior with root privileges. **Use it at your own risk**, keep a way to disable the module from Magisk/recovery, and test changes before relying on them. The current source builds in GitHub Actions, and the locally signed zip passes signature and archive checks. It has **not been installed or tested on-device** as an updated module.
-
-Development and analysis of this fork were assisted by **OpenAI Codex and other LLM tools**. Code, behavior, and device safety still require human review and real-device testing.
+These are plans, not finished features. Follow the [roadmap](https://github.com/poggieboii78-arch/thor-control-fork/blob/codex/signing-migration/docs/ROADMAP.md) for the current details and status.
 
 ## Credits
 
-- **[timklop/thor-control](https://github.com/timklop/thor-control)** and its contributors created the original Magisk module, daemon, app, and interface that this fork builds on.
-- **[poggieboii78-arch](https://github.com/poggieboii78-arch)** maintains this fork and supplied the device testing, bug reports, and feature direction.
-- **[LineageOS android_hardware_ayn](https://github.com/LineageOS/android_hardware_ayn)** provides the AYN controller layout, trigger, and calibration interface used by the per-app controls.
-- **OpenAI Codex/LLM-assisted development** helped research and implement the fork changes. These tools are not the upstream author or a substitute for testing.
+- **[timklop/thor-control](https://github.com/timklop/thor-control)** and its contributors created the original module, daemon, app, and interface this fork builds on.
+- **[poggieboii78-arch](https://github.com/poggieboii78-arch)** maintains the fork and provides device testing, reports, and direction.
+- **[LineageOS android_hardware_ayn](https://github.com/LineageOS/android_hardware_ayn)** provides the AYN controller layout, trigger, and calibration interfaces used by the fork.
+- **[lineage-cocoon-fix](https://github.com/poggieboii78-arch/lineage-cocoon-fix)** supplies the Cocoon XSU compatibility work bundled here.
+
+## Warnings
+
+**Use at your own risk.** The module runs as root and changes hardware controls and system behavior. Keep a way to disable it through Magisk or recovery, and test changes before relying on them. This is experimental software; keep your device and data backed up.
+
+Fork.9 can keep charging separation active while Game mode is enabled even if no game is open. Fork.10's development changes for charging visibility and recents cleanup have been built and tested automatically but have **not** been tested on the Thor. Charging status and battery telemetry do not by themselves prove the hardware power path. The module retains its existing charging recovery and low-battery protections, but charging behavior still needs physical verification. The full-speed fan safety response remains in place. See the [charging investigation](https://github.com/poggieboii78-arch/thor-control-fork/blob/codex/signing-migration/docs/CHARGING_INVESTIGATION.md) and [thermal findings](https://github.com/poggieboii78-arch/thor-control-fork/blob/codex/signing-migration/docs/THERMAL_FINDINGS.md).
+
+SleepManager lid detection remains unresolved on this LineageOS setup, and touch mapping is not implemented. Per-game matching depends on emulator support and can become stale when changing games inside an emulator. These limitations are tracked in the roadmap.
+
+## LLM assistance
+
+This fork has been researched, written, and debugged with assistance from **OpenAI Codex and other LLM tools**, alongside human direction and device testing. Generated code and conclusions can be wrong and require review and real-device validation.
