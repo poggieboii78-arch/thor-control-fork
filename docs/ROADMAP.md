@@ -53,6 +53,7 @@ This tracks requested work. Features listed here are plans, not claims about the
 
 ### 3. Controller and device features
 
+- [ ] Let users select a fan preset for Game mode instead of only using Sport mode. Check the existing behavior and make the selection restore the prior fan profile when Game mode stops.
 - [ ] Expand per-game controls into a Steam Deck-style editor with button and axis remapping.
 - [ ] Add touch-game mapping with the stock Thor mapper's useful features. Compare stock behavior first, then implement and test each mapping type on-device.
 - [ ] Restore stock-style OLED protection on LineageOS where feasible: investigate pixel shifting on both screens and a safe pixel refresh or cleanup option. Confirm the panel and display interfaces before implementing either feature.
