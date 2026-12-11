@@ -128,11 +128,13 @@ fun QsSlider(
     val view = LocalView.current
     var dragging by remember { mutableStateOf(false) }
     var local by remember { mutableFloatStateOf(value) }
-    if (!dragging && local != value) local = value
+    LaunchedEffect(value) {
+        if (!dragging) local = value
+    }
     var lastStep by remember { mutableIntStateOf(-1) }
     val onChange by rememberUpdatedState(onValueChange)
     val onFinished by rememberUpdatedState(onValueChangeFinished)
-    val shown by animateFloatAsState(local, if (dragging) snap() else spring(stiffness = 500f), label = "slider")
+    val shown = local.coerceIn(0f, 1f)
     val handleW by animateDpAsState(if (dragging) 2.dp else 4.dp, spring(stiffness = 1400f), label = "handle")
 
     val active = if (enabled) cs.primary else cs.onSurface.copy(alpha = 0.28f)
