@@ -3,6 +3,15 @@
 #  - fan trip points (saved by thorctld on first start each boot)
 #  - CPU/GPU floors raised by game mode (saved before game mode writes them)
 #  - optional per-game CPU/GPU clock ceilings
+# Restore charging after the daemon exits. The AYN kernel needs two enable writes after a pause.
+S=/dev/thorctl/charging-separation.active
+if [ -f "$S" ]; then
+  if echo 1 > /sys/class/qcom-battery/charging_enabled &&
+     echo 1 > /sys/class/qcom-battery/charging_enabled &&
+     [ "$(cat /sys/class/qcom-battery/charging_enabled)" = 1 ]; then
+    rm -f "$S"
+  fi
+fi
 F=/dev/thorctl/trips.orig
 if [ -f "$F" ]; then
   while read -r path value; do

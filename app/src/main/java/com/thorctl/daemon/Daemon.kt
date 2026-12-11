@@ -24,6 +24,7 @@ internal class Daemon : InputWatcher.Listener {
     private val router = InputRouter(displays)
     private val controllerProfiles = ControllerProfiles()
     private val gpuScaler = GpuScaler()
+    private val chargingSeparation = ChargingSeparation()
     private val thermalLimiter = ThermalLimiter()
     private val stats = StatsCollector(fan)
     private val server = SocketServer(::isAllowedUid, ::handle)
@@ -142,6 +143,7 @@ internal class Daemon : InputWatcher.Listener {
         if (recents.isOpen && (!interactive || !server.hasClients)) recents.close()
         if (!server.hasClients) keyboardVisible = false
         game.tick(interactive)
+        chargingSeparation.tick(game.enabled && cfg.gameOptions.chargingSeparation)
         gpuScaler.tick(cfg.adaptiveGpu, game.boosted)
         updateControllerProfile()
         thermalLimiter.tick(controllerApp.ifEmpty { null }, controllerGame.ifEmpty { null }, cfg.coolingModes,
@@ -204,6 +206,7 @@ internal class Daemon : InputWatcher.Listener {
             game.setEnabled(false)
             controllerProfiles.shutdown()
             gpuScaler.restore()
+            chargingSeparation.restore()
             thermalLimiter.restore()
             gamepad.shutdown()
             kotlin.system.exitProcess(0)

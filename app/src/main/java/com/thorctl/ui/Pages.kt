@@ -908,6 +908,12 @@ fun GamePage(state: DaemonState?, stats: Stats?, onBack: () -> Unit) {
         Text("Heat and battery", style = MaterialTheme.typography.titleSmall, color = cs.primary)
         Spacer(Modifier.height(8.dp))
         SwitchTile(
+            Icons.Rounded.DeveloperBoard, "Charging separation",
+            "Pause battery charging while Game mode is on and USB power is connected. Resumes below 20%.",
+            o.chargingSeparation, enabled,
+        ) { DaemonClient.setGameOptions(o.copy(chargingSeparation = it)) }
+        Spacer(Modifier.height(8.dp))
+        SwitchTile(
             Icons.Rounded.DeveloperBoard, "Allow GPU to scale",
             "Releases a forced maximum GPU clock when Game mode is not boosting. The GPU can still speed up when needed.",
             state?.adaptiveGpu == true, enabled,

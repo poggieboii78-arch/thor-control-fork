@@ -146,6 +146,7 @@ data class GameOptions(
     val fan: String = "sport",
     /** Turn the bottom screen off while the game is in front (the launcher there then frees its memory). */
     val bottomOff: Boolean = true,
+    val chargingSeparation: Boolean = false,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("closeApps", closeApps)
@@ -153,6 +154,7 @@ data class GameOptions(
         put("gpu", gpu)
         put("fan", fan)
         put("bottomOff", bottomOff)
+        put("chargingSeparation", chargingSeparation)
     }
 
     companion object {
@@ -165,6 +167,7 @@ data class GameOptions(
                 gpu = o.optBoolean("gpu", d.gpu),
                 fan = o.optString("fan", d.fan),
                 bottomOff = o.optBoolean("bottomOff", d.bottomOff),
+                chargingSeparation = o.optBoolean("chargingSeparation", false),
             )
         }
     }
