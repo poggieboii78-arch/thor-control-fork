@@ -154,6 +154,8 @@ object DaemonClient {
 
     fun setTriggerHaptics(on: Boolean) = send(JSONObject().put("cmd", "trigger_haptics").put("on", on))
 
+    fun setRefreshRate(rate: Int) = send(JSONObject().put("cmd", "refresh_rate").put("rate", rate))
+
     fun setAdaptiveGpu(on: Boolean) = send(JSONObject().put("cmd", "adaptive_gpu").put("on", on))
 
     fun setLeds(s: LedState) {

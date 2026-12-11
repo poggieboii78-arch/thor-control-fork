@@ -443,6 +443,7 @@ internal class Daemon : InputWatcher.Listener {
         adaptiveGpu = cfg.adaptiveGpu,
         gpuFloor = gpuScaler.currentFloor,
         triggerHaptics = cfg.triggerHaptics,
+        refreshRate = Sys.sh("settings get system peak_refresh_rate")?.toFloatOrNull()?.toInt() ?: 0,
     )
 
     private fun recentControllerApps(): List<String> = try {
@@ -544,6 +545,13 @@ internal class Daemon : InputWatcher.Listener {
                         if (cfg.fanProfile == id) cfg.fanProfile = "smart"
                         saveSoon()
                         fanTick()
+                    }
+                }
+                "refresh_rate" -> {
+                    val rate = cmd.optInt("rate")
+                    if (rate == 60 || rate == 120) {
+                        Sys.sh("settings put system min_refresh_rate 0.0")
+                        Sys.sh("settings put system peak_refresh_rate $rate.0")
                     }
                 }
                 "brightness" -> {

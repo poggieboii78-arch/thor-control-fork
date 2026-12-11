@@ -3,7 +3,8 @@
 This tracks requested work. Features listed here are plans, not claims about the current module.
 ## Next session
 
-- [ ] Fix frame rate mode selection on LineageOS. The selected mode appears to stay at 120 FPS. Check whether the display remains at 120 Hz, the FPS readout stays at 120, or both. Verify each supported mode on the Thor and check whether it persists after reboot.
+- [ ] Add a two-position frame rate toggle for 60 and 120 on LineageOS. Menu placement is open. Investigate why the current selection appears stuck at 120 FPS. Check the actual display refresh rate and FPS readout separately, and verify that both selections take effect and persist after reboot.
+- [ ] Add an optional battery bypass toggle. Check whether the Thor's charging hardware and LineageOS support powering the device from USB without charging the battery. Verify the behavior on-device before exposing the toggle.
 
 ## 1. Emulator compatibility
 

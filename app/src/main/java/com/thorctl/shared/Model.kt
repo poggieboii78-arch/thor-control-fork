@@ -433,6 +433,7 @@ data class DaemonState(
     val adaptiveGpu: Boolean = false,
     val gpuFloor: Int = -1,
     val triggerHaptics: Boolean = false,
+    val refreshRate: Int = 0,
 ) {
     val activeProfile: FanProfile
         get() = profiles.firstOrNull { it.id == fanProfile } ?: FanProfile.BUILTINS.first()
@@ -468,6 +469,7 @@ data class DaemonState(
         put("adaptiveGpu", adaptiveGpu)
         put("gpuFloor", gpuFloor)
         put("triggerHaptics", triggerHaptics)
+        put("refreshRate", refreshRate)
     }
 
     companion object {
@@ -507,6 +509,7 @@ data class DaemonState(
                 adaptiveGpu = o.optBoolean("adaptiveGpu", false),
                 gpuFloor = o.optInt("gpuFloor", -1),
                 triggerHaptics = o.optBoolean("triggerHaptics", false),
+                refreshRate = o.optInt("refreshRate", 0),
             )
         }
     }

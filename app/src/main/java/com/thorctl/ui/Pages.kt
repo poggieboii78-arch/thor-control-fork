@@ -898,6 +898,13 @@ fun GamePage(state: DaemonState?, stats: Stats?, onBack: () -> Unit) {
         StatusTile(Icons.Rounded.RocketLaunch, title, desc, active = g.enabled && g.pkg.isNotEmpty())
 
         Spacer(Modifier.height(16.dp))
+        Text("Display refresh rate", style = MaterialTheme.typography.titleSmall, color = cs.primary)
+        Spacer(Modifier.height(8.dp))
+        val refreshRates = listOf(60, 120)
+        ConnectedChoice(listOf("60 Hz", "120 Hz"), refreshRates.indexOf(state?.refreshRate), enabled) {
+            DaemonClient.setRefreshRate(refreshRates[it])
+        }
+        Spacer(Modifier.height(16.dp))
         Text("Heat and battery", style = MaterialTheme.typography.titleSmall, color = cs.primary)
         Spacer(Modifier.height(8.dp))
         SwitchTile(
