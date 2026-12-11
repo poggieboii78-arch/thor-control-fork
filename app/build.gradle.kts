@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.poggieboii78arch.thorcontrol"
         minSdk = 34
         targetSdk = 36
-        versionCode = 23
-        versionName = "2.3.0-fork.9"
+        versionCode = 24
+        versionName = "2.3.0-fork.10"
     }
 
     // Release builds are signed with keystore/thorctl.p12; it and its passwords
@@ -69,6 +69,7 @@ kotlin {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")

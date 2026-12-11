@@ -143,7 +143,18 @@ internal class Daemon : InputWatcher.Listener {
         if (recents.isOpen && (!interactive || !server.hasClients)) recents.close()
         if (!server.hasClients) keyboardVisible = false
         game.tick(interactive)
-        chargingSeparation.tick(game.enabled && cfg.gameOptions.chargingSeparation)
+        val activeGame = game.game
+        val gameVisible = if (activeGame == null || !game.boosted) false else try {
+            intArrayOf(displays.topId, displays.bottomId).any { id ->
+                id >= 0 && activeGame in SystemServices.visiblePackages(id)
+            }
+        } catch (_: Throwable) {
+            // If visibility cannot be established, restore charging rather than hold it off.
+            false
+        }
+        chargingSeparation.tick(ChargingPolicy.requested(
+            cfg.gameOptions.chargingSeparation, game.enabled, game.boosted, gameVisible,
+        ))
         gpuScaler.tick(cfg.adaptiveGpu, game.boosted)
         updateControllerProfile()
         thermalLimiter.tick(controllerApp.ifEmpty { null }, controllerGame.ifEmpty { null }, cfg.coolingModes,

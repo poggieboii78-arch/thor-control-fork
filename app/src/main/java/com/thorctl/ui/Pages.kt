@@ -909,7 +909,7 @@ fun GamePage(state: DaemonState?, stats: Stats?, onBack: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         SwitchTile(
             Icons.Rounded.DeveloperBoard, "Charging separation",
-            "Pause battery charging while Game mode is on and USB power is connected. Resumes below 20%.",
+            "Pause charging while the boosted game is visible and USB is connected. Resumes when it is hidden or below 20%.",
             o.chargingSeparation, enabled,
         ) { DaemonClient.setGameOptions(o.copy(chargingSeparation = it)) }
         Spacer(Modifier.height(8.dp))
