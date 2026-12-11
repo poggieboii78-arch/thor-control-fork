@@ -18,6 +18,7 @@ This tracks requested work. Features listed here are plans, not claims about the
 ### 2. Heat and fan noise
 
 - [ ] Review [LineageOS issue #816: Thor fan remains loud under light load](https://github.com/LineageOS/issues/issues/816) when investigating fan and cooling behavior. The report and comments discuss the USB thermistor fan trips, cooling-state mappings, and LineageOS's fan-control policy; preserve thermal protections when assessing changes.
+- [ ] Compare stock AYN and LineageOS fan behavior: investigate which CPU or GPU sensors stock uses for custom curves, how it filters brief temperature spikes, fan slowdown and hysteresis, and behavior while charging. A supplied report suggests hotspot readings can spike rapidly, but its claims and stock's sensor selection need verification. Preserve existing thermal protections; do not simply replace hotspot readings with averages.
 - [x] Measure idle, DMC3, Kirby, Mario, and BOTW temperatures, GPU/CPU clocks, fan PWM, and spot battery current; record the readings in [thermal findings](THERMAL_FINDINGS.md).
 - [ ] Check fork.5's Quiet fan change on-device, including its sound at PWM 40 versus 51, and whether GPU scaling reduces heat without hurting games.
 - [x] Test CPU Mild in BOTW: the caps applied, FPS fell, and hotspot temperature stayed near 94°C. Leave it optional; do not recommend stronger caps for BOTW from this result.
