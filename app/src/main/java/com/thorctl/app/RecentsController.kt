@@ -132,7 +132,10 @@ object RecentsController {
             cards.value = built
             val intro = if (fromHome) Intro.FROM_HOME else Intro.FROM_APP
             val start = if (fromHome) built.lastIndex else built.indexOfFirst { it.key == originTask }.takeIf { it >= 0 } ?: (built.lastIndex - 1).coerceAtLeast(0)
-            if (!show(display, Session(s, intro, start, originTask))) DaemonClient.recentsClose()
+            if (!show(display, Session(s, intro, start, originTask))) {
+                removeNow()
+                DaemonClient.recentsClose()
+            }
         }
     }
 
@@ -153,7 +156,7 @@ object RecentsController {
             if (s != session) return@launch
             if (built.any { it.image == null }) return@launch // the daemon sends Home itself shortly
             cards.value = built
-            show(display, Session(s, Intro.HOME_PRESS, 0, PRESS_APP_KEY))
+            if (!show(display, Session(s, Intro.HOME_PRESS, 0, PRESS_APP_KEY))) removeNow()
         }
     }
 
@@ -284,11 +287,13 @@ object RecentsController {
     }
 
     private fun removeNow() {
-        val d = dialog ?: return
+        // Also invalidate a pending background decode when no dialog exists yet.
+        // Otherwise a late decode can reopen a closed overlay and retain its bitmaps.
+        val d = dialog
         dialog = null
         view = null
         try {
-            d.dismiss()
+            d?.dismiss()
         } catch (e: Exception) {
             Log.w(TAG, "dismiss", e)
         }
@@ -296,7 +301,7 @@ object RecentsController {
         owner = null
         cards.value = emptyList()
         session++
-        DaemonClient.overlayDone()
+        if (d != null) DaemonClient.overlayDone()
     }
 
     /** Starts an app whose task is no longer running, like a launcher would, on the same screen. */
