@@ -24,6 +24,7 @@ This tracks requested work. Features listed here are plans, not claims about the
 
 ### 3. Device fixes and efficiency
 
+- [ ] Investigate independent display refresh rates: keep the bottom screen at 60 Hz while the existing toggle selects 60 or 120 Hz for the top screen. Both panels advertise both modes, but a temporary per-display 60 Hz preference did not switch the bottom panel from 120 Hz. Verify actual active modes and behavior after sleep and reboot before implementing.
 - [x] Verify Cocoon launch, close-app controls, and the personal Home preview patch with the bundled XSU helper. The preview delay and wider compatibility remain in items 11 and 12.
 - [ ] Make SleepManager detect the lid on this LineageOS setup. Its 0.8.1 code cannot read the ROM's protected input sysfs and device nodes; investigate an Android hall-sensor fallback or a narrowly scoped bridge.
 - [ ] Investigate Eden's rotated gyro controls without changing the sensor orientation for other apps.
