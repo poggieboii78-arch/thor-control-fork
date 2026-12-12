@@ -531,7 +531,7 @@ fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Uni
         Text("Game controls", style = MaterialTheme.typography.titleSmall, color = qs.text)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Set the game playing now. Its choices load automatically next time you launch it. You can also set a default for its app.",
+            "Game detection uses the emulator's launch info. If you switch games inside the emulator, check the shown title; it may be from the previous launch.",
             style = MaterialTheme.typography.bodySmall,
             color = qs.textSecondary,
         )
@@ -544,7 +544,7 @@ fun ControllerPage(state: DaemonState?, onBack: () -> Unit, onGamepad: () -> Uni
             OptionTile(
                 Icons.Rounded.Gamepad,
                 "${state?.controllerGameName.orEmpty()} controls",
-                "Playing now · settings for this game",
+                "Launch title · may be out of date",
                 selectedKey == activeGame,
             ) { chosenKey = activeGame }
             Spacer(Modifier.height(8.dp))
@@ -990,7 +990,7 @@ private fun CoolingRules(state: DaemonState?) {
     if (activeGame.isNotEmpty()) {
         Spacer(Modifier.height(8.dp))
         OptionTile(Icons.Rounded.RocketLaunch, state?.controllerGameName.orEmpty(),
-            "Playing now · this game", selectedKey == activeGame) { chosenKey = activeGame }
+            "Launch title · may be out of date", selectedKey == activeGame) { chosenKey = activeGame }
         Spacer(Modifier.height(6.dp))
         OptionTile(Icons.Rounded.RocketLaunch, "$appLabel defaults",
             "Used when a game has no cooling rule", selectedKey == activeApp) { chosenKey = activeApp }

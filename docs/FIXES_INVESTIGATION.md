@@ -34,4 +34,14 @@ A read-only launcher-time `dumpsys meminfo` sample of installed fork.11 reported
 
 Cocoon's [official 3.1 notes](https://cocoon-shell.com/news/cocoon-3-1/) describe suspend/resume, Home navigation, closing games and companion apps, and swapping screens. The user previously confirmed game launch, close controls, and a Home preview with the local patched helper; the complete suspend/resume, companion-app closure, and swap-screen behavior have not been independently verified in this investigation. The installed Cocoon reports version 3.13; its bundled `assets/enhanced-access/classes.dex` has SHA-256 `e7a433adc75f649d63d6e5c8b11971e34567625fa93396b952cb6d54c92b2d98`, matching the wrapper's expected original helper. Recent logs show `observe`, `snapshot`, and `quit_confirmed` being sent to the original helper. This confirms routing, not that every feature succeeds.
 
+| Capability | Evidence and status |
+| --- | --- |
+| Launch and Home navigation | Previously reported working by the user; no new run was initiated. |
+| Last-frame preview | Previously reported working with the locally patched helper; first request failed before a retry succeeded, so delayed appearance remains unresolved. The 3.13 APK currently embeds the same original helper hash, but end-to-end behavior after its update has not been checked. |
+| Close running game | Previously reported working; `quit_confirmed` was routed with process exit 0 during this investigation. Exit status alone does not verify the close result. |
+| Companion-app closure | Described by Cocoon; not independently validated on this Thor. |
+| Suspend/resume and Home-to-game | Described by Cocoon; actual process-freeze semantics and end-to-end behavior have not been established here. |
+| Swap screens | Described by Cocoon; the helper contains display-move operations, but this path has not been verified on this Thor. |
+| Other or future operations | Unknown. Unrecognized operations are delegated to Cocoon's original dispatcher; routing alone does not prove compatibility. |
+
 For preview delay, the previous trace found the first frame request returned false and a retry returned true. The cached-snapshot API mismatch and bitmap conversion were fixed in the personal patched helper, but the trace does not establish whether delay comes from Android snapshot timing, Cocoon's retry policy, capture conditions, or application state. The personal DEX is version-pinned and stays local; do not distribute it or claim other capabilities work without testing.
