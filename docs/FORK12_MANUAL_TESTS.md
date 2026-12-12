@@ -2,7 +2,7 @@
 
 This build retains the fork.11 changes already reported working. It adds a fan sensor-read fail-safe and a Quiet-mode filter for isolated low-temperature spikes; no new fix is claimed for independent display rates, SleepManager, or Eden gyro. Install only when requested, then check the following under ordinary use.
 
-The final test archive must pass CI and local signing and checksum verification before installation.
+CI built and passed unit tests at `b00f003`. Both APKs were signed with the existing local fork key; the local Cocoon helper was included and the ZIP and SHA-256 checksum verified. The revised local archive is `out/ThorControl-fork.12-fan-test-cocoon-local.zip`; it has not been installed.
 
 1. Select Quiet and compare short fan surges under the same game and power conditions. The experimental filter only affects the normal Quiet curve for brief CPU/GPU spikes below 80 °C; the original unfiltered and filtered emergency checks, USB-temperature overrides, and other profiles are unchanged. Sustained heat and the powered USB 43 °C override can still make the fan loud, so no change is expected in those cases. If the fan unexpectedly stays at full speed, note the situation and daemon log; do not disconnect or alter thermal sensors to reproduce it.
 2. With the optional closed-lid guard enabled, repeat the charger wake and lid-open test. If an external display is available, check that intentional docked use is not put to sleep. Check repeated closed-lid wakes without blocking emergency or normal power controls.
