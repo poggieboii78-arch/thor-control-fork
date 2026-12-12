@@ -29,7 +29,7 @@ This tracks requested work. Features listed here are plans, not claims about the
 - [ ] Investigate independent display refresh rates: keep the bottom screen at 60 Hz while the existing toggle selects 60 or 120 Hz for the top screen. Both panels advertise both modes, but a temporary per-display 60 Hz preference did not switch the bottom panel from 120 Hz. Verify actual active modes and behavior after sleep and reboot before implementing.
 - [x] Verify Cocoon launch, close-app controls, and the personal Home preview patch with the bundled XSU helper. The preview delay and wider compatibility remain in items 11 and 12.
 - [ ] Make SleepManager detect the lid on this LineageOS setup. Its 0.8.1 code cannot read the ROM's protected input sysfs and device nodes; investigate an Android hall-sensor fallback or a narrowly scoped bridge.
-- [ ] Add closed-lid wake protection: investigate why connecting a charger wakes the Thor while its lid is closed, and prevent or safely return from unintended wakes. Coordinate with the SleepManager lid-detection fix and preserve intentional wake, charging, and thermal protections.
+- [ ] Test fork.11's optional closed-lid wake guard, including a charger-triggered wake, intentional lid opening, repeated wakes, and docked use. The guard reads Thor-Control's root-only switch; SleepManager still needs its own compatible lid-detection solution. Preserve intentional wake, charging, and thermal protections.
 - [ ] Investigate Eden's rotated gyro controls without changing the sensor orientation for other apps.
 - [ ] Check memory use on the 8 GB model and remove measurable overhead where possible. A fork.10 change prevents pending recents images being retained after a failed or cancelled overlay; its RAM effect still needs measurement.
 
@@ -57,7 +57,7 @@ This tracks requested work. Features listed here are plans, not claims about the
 
 ### 3. Controller and device features
 
-- [ ] Let users select a fan preset for Game mode instead of only using Sport mode. Check the existing behavior and make the selection restore the prior fan profile when Game mode stops.
+- [ ] Test Game mode fan preset selection. The fork.11 test build moves the existing selector into Heat and battery, adds Auto and custom profiles, and keeps the selected normal profile as the default for new settings. Previously saved choices are preserved.
 - [ ] Expand per-game controls into a Steam Deck-style editor with button and axis remapping.
 - [ ] Add touch-game mapping with the stock Thor mapper's useful features. Compare stock behavior first, then implement and test each mapping type on-device.
 - [ ] Restore stock-style OLED protection on LineageOS where feasible: investigate pixel shifting on both screens and a safe pixel refresh or cleanup option. Confirm the panel and display interfaces before implementing either feature.
