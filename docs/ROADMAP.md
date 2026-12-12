@@ -7,17 +7,18 @@ This tracks requested work. Features listed here are plans, not claims about the
 ### Current checks
 
 - [x] Verify the installed Game mode 60/120 Hz toggle. User reports it is good.
-- [ ] Check charging separation's low-battery, unplug, and reboot behavior. The user reports the initial visible-game and return-Home test worked in fork.11.
+- [ ] Check charging separation's low-battery, unplug, and reboot behavior. The user reports the initial visible-game and return-Home test worked in fork.11; a later plugged-in sample showed positive battery current and an increasing charge counter. See [fixes investigation](FIXES_INVESTIGATION.md).
 - [x] Check the brightness slider fix. User reports it is good.
 
 ### 1. Emulator compatibility
 
-- [ ] Review each emulator's source or documented frontend contract first; then test fork.5's menu matching with ARMSX2, AzaharPlus, Eden Nightly/Duo, and WatermelonDS. Android task URIs were verified for the first four. WatermelonDS documents external ROM intents; in-app launches may expose no task URI. Keep app defaults when no reliable game ID is exposed.
+- [ ] Test menu matching with ARMSX2, AzaharPlus, Eden Nightly/Duo, and WatermelonDS. All five installed packages are in the existing detector, and the documented Azahar and melonDS frontend contracts were reviewed. Android task URIs were verified for the first four; in-app launches may expose no current game URI. Keep app defaults when no reliable game ID is exposed.
 - [ ] Detect in-emulator game switches where an emulator exposes a reliable active title. Show the detected title clearly so a stale launch URI is visible.
 
 ### 2. Heat and fan noise
 
-- [ ] Review [LineageOS issue #816: Thor fan remains loud under light load](https://github.com/LineageOS/issues/issues/816) when investigating fan and cooling behavior. The report and comments discuss the USB thermistor fan trips, cooling-state mappings, and LineageOS's fan-control policy; preserve thermal protections when assessing changes.
+- [x] Review [LineageOS issue #816: Thor fan remains loud under light load](https://github.com/LineageOS/issues/issues/816). Its USB thermistor fan trips and cooling-state mappings are documented in [fixes investigation](FIXES_INVESTIGATION.md); preserve thermal protections when assessing changes.
+- [ ] Test fork.12's sensor-read fail-safe. Missing or implausible CPU/GPU or USB readings no longer count as cool: kernel control stays active if already selected, otherwise the custom controller requests full fan. Automated tests cover sensor-read validation; do not fault real thermal sensors merely to test it.
 - [ ] Compare stock AYN and LineageOS fan behavior: investigate which CPU or GPU sensors stock uses for custom curves, how it filters brief temperature spikes, fan slowdown and hysteresis, and behavior while charging. A supplied report suggests hotspot readings can spike rapidly, but its claims and stock's sensor selection need verification. Preserve existing thermal protections; do not simply replace hotspot readings with averages.
 - [x] Measure idle, DMC3, Kirby, Mario, and BOTW temperatures, GPU/CPU clocks, fan PWM, and spot battery current; record the readings in [thermal findings](THERMAL_FINDINGS.md).
 - [ ] Check fork.5's Quiet fan change on-device, including its sound at PWM 40 versus 51, and whether GPU scaling reduces heat without hurting games.
@@ -26,12 +27,12 @@ This tracks requested work. Features listed here are plans, not claims about the
 
 ### 3. Device fixes and efficiency
 
-- [ ] Investigate independent display refresh rates: keep the bottom screen at 60 Hz while the existing toggle selects 60 or 120 Hz for the top screen. Both panels advertise both modes, but a temporary per-display 60 Hz preference did not switch the bottom panel from 120 Hz. Verify actual active modes and behavior after sleep and reboot before implementing.
+- [ ] Investigate independent display refresh rates: keep the bottom screen at 60 Hz while the existing toggle selects 60 or 120 Hz for the top screen. Both panels advertise both modes, but a temporary per-display 60 Hz preference did not switch the bottom panel from 120 Hz. SurfaceFlinger reports the bottom as a follower of the top; AOSP's follower-mode selection suggests a scheduler constraint. See [fixes investigation](FIXES_INVESTIGATION.md). Verify actual active modes and sleep/reboot behavior before implementing.
 - [x] Verify Cocoon launch, close-app controls, and the personal Home preview patch with the bundled XSU helper. The preview delay and wider compatibility remain in items 11 and 12.
 - [ ] Make SleepManager detect the lid on this LineageOS setup. Its 0.8.1 code cannot read the ROM's protected input sysfs and device nodes; investigate an Android hall-sensor fallback or a narrowly scoped bridge.
 - [ ] Continue testing fork.11's optional closed-lid wake guard: the user reports the initial charger-and-lid test worked; repeated wakes and docked use still need checks. The guard reads Thor-Control's root-only switch; SleepManager still needs its own compatible lid-detection solution. Preserve intentional wake, charging, and thermal protections.
-- [ ] Investigate Eden's rotated gyro controls without changing the sensor orientation for other apps.
-- [ ] Check memory use on the 8 GB model and remove measurable overhead where possible. A fork.10 change prevents pending recents images being retained after a failed or cancelled overlay; its RAM effect still needs measurement.
+- [ ] Investigate Eden's rotated gyro controls without changing the sensor orientation for other apps. Public Eden source rotates X/Y for landscape display rotations, while this Thor reports landscape-native rotation 0; this is a possible mismatch, not a confirmed fix. Physical axis checks and a compatible Eden-side change are still needed.
+- [ ] Check memory use on the 8 GB model and remove measurable overhead where possible. A launcher-time fork.11 sample measured about 40.6 MiB app PSS and 53.9 MiB daemon PSS; this is not a controlled comparison. A fork.10 change prevents pending recents images being retained after a failed or cancelled overlay; its RAM effect still needs measurement.
 
 ### 11. Cocoon — delayed application snapshots
 
@@ -68,7 +69,7 @@ This tracks requested work. Features listed here are plans, not claims about the
 
 ## Project notes
 
-The fork has a distinct Android package ID. CI artifacts use temporary debug keys; the local signing script uses a persistent fork key without uploading it. Version `2.3.0-fork.9` is installed with the local Cocoon preview patch. Wider emulator detection and reset controls are built but still need menu checks. See the [emulator compatibility matrix](EMULATOR_COMPATIBILITY.md).
+The fork has a distinct Android package ID. CI artifacts use temporary debug keys; the local signing script uses a persistent fork key without uploading it. Version `2.3.0-fork.11-test-cocoon-local` is installed with the local Cocoon preview patch. Wider emulator detection and reset controls are built but still need menu checks. See the [emulator compatibility matrix](EMULATOR_COMPATIBILITY.md).
 
 ### CocoonFE integration
 

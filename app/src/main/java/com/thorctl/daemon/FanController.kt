@@ -97,8 +97,10 @@ internal class FanController {
         logi("fan: kernel control ${if (enabled) "restored" else "disabled"}")
     }
 
-    private fun readMax(paths: List<String>): Float =
-        paths.mapNotNull { Sys.readInt(it) }.maxOrNull()?.let { it / 1000f } ?: 0f
+    private fun readMax(paths: List<String>): Float? =
+        FanSensorGuard.maximumMilliC(paths.map { Sys.readInt(it) })
+
+    private var sensorFailure = false
 
     /**
      * Called once per second. With the screen off (lid closed) the fan stops in every profile:
@@ -109,10 +111,24 @@ internal class FanController {
     fun tick(profile: FanProfile, screenOn: Boolean) {
         val pwm = pwmPath ?: return
         val t = readMax(controlSensors)
+        val usb = readMax(usbSensors)
+        if (t == null || usb == null) {
+            if (!sensorFailure) logw("fan: thermal sensor unavailable; keeping kernel control or requesting full fan")
+            sensorFailure = true
+            filtered = 0f
+            if (!kernelMode) {
+                if (Sys.write(pwm, "255")) {
+                    lastWritten = 255
+                    currentPwm = 255
+                }
+            }
+            return
+        }
+        if (sensorFailure) logi("fan: thermal sensor readings restored")
+        sensorFailure = false
         controlTemp = t
 
         // Hysteresis: once heat brought the fan back with the screen off, it runs until well below.
-        val usb = readMax(usbSensors)
         screenOffHot = !screenOn && (t >= SCREEN_OFF_MAX_TEMP || usb >= SCREEN_OFF_MAX_USB_TEMP ||
             (screenOffHot && (t >= SCREEN_OFF_MAX_TEMP - 7f || usb >= SCREEN_OFF_MAX_USB_TEMP - 3f)))
         if (!screenOn && !screenOffHot) {
@@ -149,7 +165,7 @@ internal class FanController {
         // Quiet audible at idle while CPU/GPU temperatures are below its first curve point.
         // Keep the original thresholds while USB power is present; allow a little more headroom
         // unplugged, with an unconditional high-temperature response for the connector.
-        val usbT = readMax(usbSensors)
+        val usbT = usb
         // Treat an unavailable power-supply reading as powered, retaining the safer thresholds.
         val unplugged = Sys.readInt("/sys/class/power_supply/usb/online") == 0
         val usbWarm = if (unplugged) 48f else 43f
