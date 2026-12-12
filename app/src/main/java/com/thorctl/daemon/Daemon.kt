@@ -72,8 +72,7 @@ internal class Daemon : InputWatcher.Listener {
     @Volatile
     private var lastInteractive = true
     private var tickCount = 0L
-    private var lidClosedTicks = 0
-    private var lidSleepAttempts = 0
+    private val lidWakeGuard = LidWakeGuard()
     private var controllerApp = ""
     private var controllerGame = ""
     private var controllerGameName = ""
@@ -133,20 +132,17 @@ internal class Daemon : InputWatcher.Listener {
         tickCount++
         val interactive = SystemServices.isInteractive()
         // Avoid sleeping an intentionally docked device; fail open if display state is unknown.
-        val closed = input.lidState() == true
-        if (input.lidState() == false) lidSleepAttempts = 0
-        lidClosedTicks = if (cfg.lidProtection && interactive && closed) lidClosedTicks + 1 else 0
-        if (lidClosedTicks >= 2 && lidSleepAttempts < 3) {
-            val docked = try {
+        val closed = input.lidState()
+        val docked = if (cfg.lidProtection && interactive && closed == true) {
+            try {
                 val knownDisplays = SystemServices.displays()
                 knownDisplays.isEmpty() || knownDisplays.any { it.type == android.view.Display.TYPE_EXTERNAL && it.state != android.view.Display.STATE_OFF }
-            } catch (_: Throwable) { true }
-            if (!docked && input.lidState() == true && SystemServices.isInteractive()) {
-                SystemServices.injectKey(KeyEvent.KEYCODE_SLEEP, displays.topId)
-                lidSleepAttempts++
-                logi("lid protection: requested sleep")
-            }
-            lidClosedTicks = 0
+            } catch (_: Throwable) { null }
+        } else null
+        if (lidWakeGuard.shouldSleep(cfg.lidProtection, interactive, closed, docked) &&
+            input.lidState() == true && SystemServices.isInteractive()) {
+            SystemServices.injectKey(KeyEvent.KEYCODE_SLEEP, displays.topId)
+            logi("lid protection: requested sleep")
         }
         if (interactive != lastInteractive) {
             lastInteractive = interactive
