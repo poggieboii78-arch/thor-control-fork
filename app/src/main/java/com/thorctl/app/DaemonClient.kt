@@ -153,6 +153,7 @@ object DaemonClient {
         send(JSONObject().put("cmd", "cooling_mode").put("key", key).put("mode", mode))
 
     fun setTriggerHaptics(on: Boolean) = send(JSONObject().put("cmd", "trigger_haptics").put("on", on))
+    fun setLidProtection(on: Boolean) = send(JSONObject().put("cmd", "lid_protection").put("on", on))
 
     fun setRefreshRate(rate: Int) = send(JSONObject().put("cmd", "refresh_rate").put("rate", rate))
 

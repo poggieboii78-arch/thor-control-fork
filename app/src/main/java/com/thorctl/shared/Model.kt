@@ -143,7 +143,7 @@ data class GameOptions(
     /** Hold the GPU at its top frequency. */
     val gpu: Boolean = false,
     /** Fan profile while boosting; empty keeps the selected profile. */
-    val fan: String = "sport",
+    val fan: String = "",
     /** Turn the bottom screen off while the game is in front (the launcher there then frees its memory). */
     val bottomOff: Boolean = true,
     val chargingSeparation: Boolean = false,
@@ -437,6 +437,7 @@ data class DaemonState(
     val gpuFloor: Int = -1,
     val triggerHaptics: Boolean = false,
     val refreshRate: Int = 0,
+    val lidProtection: Boolean = false,
 ) {
     val activeProfile: FanProfile
         get() = profiles.firstOrNull { it.id == fanProfile } ?: FanProfile.BUILTINS.first()
@@ -473,6 +474,7 @@ data class DaemonState(
         put("gpuFloor", gpuFloor)
         put("triggerHaptics", triggerHaptics)
         put("refreshRate", refreshRate)
+        put("lidProtection", lidProtection)
     }
 
     companion object {
@@ -513,6 +515,7 @@ data class DaemonState(
                 gpuFloor = o.optInt("gpuFloor", -1),
                 triggerHaptics = o.optBoolean("triggerHaptics", false),
                 refreshRate = o.optInt("refreshRate", 0),
+                lidProtection = o.optBoolean("lidProtection", false),
             )
         }
     }

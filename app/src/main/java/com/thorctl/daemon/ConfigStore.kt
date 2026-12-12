@@ -22,6 +22,7 @@ internal class ConfigStore(private val file: File) {
     val coolingModes = java.util.concurrent.ConcurrentHashMap<String, String>()
     var leds: LedState = LedState()
     var keepAccessibility: Boolean = true
+    var lidProtection: Boolean = false
     var gameOptions: GameOptions = GameOptions()
 
     // Gamepad mode itself always starts off; how it connects is remembered.
@@ -63,6 +64,7 @@ internal class ConfigStore(private val file: File) {
             }
             leds = LedState.fromJson(o.optJSONObject("leds"))
             keepAccessibility = o.optBoolean("keepAccessibility", true)
+            lidProtection = o.optBoolean("lidProtection", false)
             gameOptions = GameOptions.fromJson(o.optJSONObject("gameOptions"))
             o.optJSONObject("gamepad")?.let {
                 gamepadTransport = it.optString("transport", gamepadTransport)
@@ -95,6 +97,7 @@ internal class ConfigStore(private val file: File) {
                 })
                 put("leds", leds.toJson())
                 put("keepAccessibility", keepAccessibility)
+                put("lidProtection", lidProtection)
                 put("gameOptions", gameOptions.toJson())
                 put("gamepad", JSONObject().put("transport", gamepadTransport).put("screensOff", gamepadScreensOff))
             }

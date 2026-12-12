@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.poggieboii78arch.thorcontrol"
         minSdk = 34
         targetSdk = 36
-        versionCode = 24
-        versionName = "2.3.0-fork.10"
+        versionCode = 25
+        versionName = "2.3.0-fork.11-test"
     }
 
     // Release builds are signed with keystore/thorctl.p12; it and its passwords

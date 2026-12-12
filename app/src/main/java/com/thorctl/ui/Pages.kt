@@ -898,6 +898,12 @@ fun GamePage(state: DaemonState?, stats: Stats?, onBack: () -> Unit) {
         StatusTile(Icons.Rounded.RocketLaunch, title, desc, active = g.enabled && g.pkg.isNotEmpty())
 
         Spacer(Modifier.height(16.dp))
+        Text("Device", style = MaterialTheme.typography.titleSmall, color = cs.primary)
+        Spacer(Modifier.height(8.dp))
+        SwitchTile(Icons.Rounded.DesktopAccessDisabled, "Closed-lid wake protection",
+            "Return to sleep if the device wakes with the lid closed. Pauses while an external display is active.",
+            state?.lidProtection == true, enabled) { DaemonClient.setLidProtection(it) }
+        Spacer(Modifier.height(16.dp))
         Text("Display refresh rate", style = MaterialTheme.typography.titleSmall, color = cs.primary)
         Spacer(Modifier.height(8.dp))
         val refreshRates = listOf(60, 120)
@@ -907,6 +913,16 @@ fun GamePage(state: DaemonState?, stats: Stats?, onBack: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         Text("Heat and battery", style = MaterialTheme.typography.titleSmall, color = cs.primary)
         Spacer(Modifier.height(8.dp))
+        Text("Fan while gaming", style = MaterialTheme.typography.titleSmall, color = cs.primary)
+        Spacer(Modifier.height(8.dp))
+        val fanChoices = listOf("" to "Unchanged") + (state?.profiles ?: FanProfile.BUILTINS).map { it.id to it.name }
+        fanChoices.chunked(3).forEachIndexed { row, choices ->
+            if (row > 0) Spacer(Modifier.height(8.dp))
+            ConnectedChoice(choices.map { it.second }, selected = choices.indexOfFirst { it.first == o.fan }, enabled = enabled) {
+                DaemonClient.setGameOptions(o.copy(fan = choices[it].first))
+            }
+        }
+        Spacer(Modifier.height(12.dp))
         SwitchTile(
             Icons.Rounded.DeveloperBoard, "Charging separation",
             "Pause charging while the boosted game is visible and USB is connected. Resumes when it is hidden or below 20%.",
@@ -946,16 +962,6 @@ fun GamePage(state: DaemonState?, stats: Stats?, onBack: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         SwitchTile(Icons.Rounded.DeveloperBoard, "GPU at full speed", "GPU held at its top clock", o.gpu, enabled) {
             DaemonClient.setGameOptions(o.copy(gpu = it))
-        }
-        Spacer(Modifier.height(16.dp))
-        Text("Fan while gaming", style = MaterialTheme.typography.titleSmall, color = cs.primary)
-        Spacer(Modifier.height(8.dp))
-        val fanChoices = listOf("" to "Unchanged", "quiet" to "Quiet", "smart" to "Smart", "sport" to "Sport", "max" to "Max")
-        fanChoices.chunked(3).forEachIndexed { row, choices ->
-            if (row > 0) Spacer(Modifier.height(8.dp))
-            ConnectedChoice(choices.map { it.second }, selected = choices.indexOfFirst { it.first == o.fan }, enabled = enabled) {
-                DaemonClient.setGameOptions(o.copy(fan = choices[it].first))
-            }
         }
         Spacer(Modifier.height(12.dp))
         Text(

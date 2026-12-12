@@ -120,6 +120,8 @@ internal class InputWatcher(private val listener: Listener) {
                 }
             } catch (e: Exception) {
                 logw("AYN read failed", e)
+            } finally {
+                synchronized(lidLock) { lidKnown = false }
             }
             Thread.sleep(1000)
         }
@@ -160,6 +162,10 @@ internal class InputWatcher(private val listener: Listener) {
     @Volatile
     var lidClosed = false
         private set
+    private var lidKnown = false
+
+    /** Null means the switch has not been read reliably. */
+    fun lidState(): Boolean? = synchronized(lidLock) { if (lidKnown) lidClosed else null }
 
     @Volatile
     private var powerHandler: ((down: Boolean) -> Unit)? = null
@@ -184,6 +190,7 @@ internal class InputWatcher(private val listener: Listener) {
         synchronized(lidLock) {
             if (closed != lidClosed) logi(if (closed) "lid closed: power button ignored" else "lid open")
             lidClosed = closed
+            lidKnown = true
             updatePowerGrab()
         }
     }
