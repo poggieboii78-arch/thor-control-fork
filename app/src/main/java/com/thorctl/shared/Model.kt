@@ -438,6 +438,7 @@ data class DaemonState(
     val triggerHaptics: Boolean = false,
     val refreshRate: Int = 0,
     val lidProtection: Boolean = false,
+    val lidState: String = "unknown",
 ) {
     val activeProfile: FanProfile
         get() = profiles.firstOrNull { it.id == fanProfile } ?: FanProfile.BUILTINS.first()
@@ -475,6 +476,7 @@ data class DaemonState(
         put("triggerHaptics", triggerHaptics)
         put("refreshRate", refreshRate)
         put("lidProtection", lidProtection)
+        put("lidState", lidState)
     }
 
     companion object {
@@ -516,6 +518,7 @@ data class DaemonState(
                 triggerHaptics = o.optBoolean("triggerHaptics", false),
                 refreshRate = o.optInt("refreshRate", 0),
                 lidProtection = o.optBoolean("lidProtection", false),
+                lidState = o.optString("lidState", "unknown"),
             )
         }
     }

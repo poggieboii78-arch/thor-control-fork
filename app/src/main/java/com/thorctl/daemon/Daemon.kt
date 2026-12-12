@@ -73,6 +73,7 @@ internal class Daemon : InputWatcher.Listener {
     private var lastInteractive = true
     private var tickCount = 0L
     private val lidWakeGuard = LidWakeGuard()
+    private var lastLidState: Boolean? = null
     private var controllerApp = ""
     private var controllerGame = ""
     private var controllerGameName = ""
@@ -133,6 +134,10 @@ internal class Daemon : InputWatcher.Listener {
         val interactive = SystemServices.isInteractive()
         // Avoid sleeping an intentionally docked device; fail open if display state is unknown.
         val closed = input.lidState()
+        if (closed != lastLidState) {
+            lastLidState = closed
+            broadcastState()
+        }
         val docked = if (cfg.lidProtection && interactive && closed == true) {
             try {
                 val knownDisplays = SystemServices.displays()
@@ -475,6 +480,7 @@ internal class Daemon : InputWatcher.Listener {
         triggerHaptics = cfg.triggerHaptics,
         refreshRate = Sys.sh("settings get system peak_refresh_rate")?.toFloatOrNull()?.toInt() ?: 0,
         lidProtection = cfg.lidProtection,
+        lidState = when (input.lidState()) { true -> "closed"; false -> "open"; null -> "unknown" },
     )
 
     private fun recentControllerApps(): List<String> = try {

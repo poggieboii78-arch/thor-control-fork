@@ -903,6 +903,7 @@ fun GamePage(state: DaemonState?, stats: Stats?, onBack: () -> Unit) {
         SwitchTile(Icons.Rounded.DesktopAccessDisabled, "Closed-lid wake protection",
             "Return to sleep if the device wakes with the lid closed. Pauses while an external display is active.",
             state?.lidProtection == true, enabled) { DaemonClient.setLidProtection(it) }
+        Text("Lid sensor: ${state?.lidState ?: "unknown"}", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
         Spacer(Modifier.height(16.dp))
         Text("Display refresh rate", style = MaterialTheme.typography.titleSmall, color = cs.primary)
         Spacer(Modifier.height(8.dp))
