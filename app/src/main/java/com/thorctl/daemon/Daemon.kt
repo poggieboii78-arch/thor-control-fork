@@ -136,7 +136,9 @@ internal class Daemon : InputWatcher.Listener {
         val docked = if (cfg.lidProtection && interactive && closed == true) {
             try {
                 val knownDisplays = SystemServices.displays()
-                knownDisplays.isEmpty() || knownDisplays.any { it.type == android.view.Display.TYPE_EXTERNAL && it.state != android.view.Display.STATE_OFF }
+                // Display type 1 is internal. Treat every active non-internal display as
+                // potentially docked, including wireless displays and unknown types.
+                knownDisplays.isEmpty() || knownDisplays.any { it.type != 1 && it.state != android.view.Display.STATE_OFF }
             } catch (_: Throwable) { null }
         } else null
         if (lidWakeGuard.shouldSleep(cfg.lidProtection, interactive, closed, docked) &&
