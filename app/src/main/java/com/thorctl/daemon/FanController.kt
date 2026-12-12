@@ -43,6 +43,7 @@ internal class FanController {
         private set
 
     private var filtered = 0f
+    private val quietSpikeFilter = QuietSpikeFilter()
     private var screenOffHot = false
 
     init {
@@ -116,6 +117,7 @@ internal class FanController {
             if (!sensorFailure) logw("fan: thermal sensor unavailable; keeping kernel control or requesting full fan")
             sensorFailure = true
             filtered = 0f
+            quietSpikeFilter.reset()
             if (!kernelMode) {
                 if (Sys.readInt(pwm) == 255 || Sys.write(pwm, "255")) {
                     lastWritten = 255
@@ -140,6 +142,7 @@ internal class FanController {
             lastWritten = 0
             currentPwm = 0
             filtered = t
+            quietSpikeFilter.reset()
             return
         }
 
@@ -148,6 +151,7 @@ internal class FanController {
             currentPwm = Sys.readInt(pwm) ?: 0
             lastWritten = -1
             filtered = t
+            quietSpikeFilter.reset()
             return
         }
         if (kernelMode) {
@@ -159,7 +163,11 @@ internal class FanController {
         // fall slowly, so the fan neither bursts on spikes nor hunts around a curve knee.
         filtered = if (filtered == 0f) t else filtered + (t - filtered) * (if (t >= filtered) 0.35f else 0.12f)
         controlTemp = filtered
-        var pct = profile.percentAt(filtered)
+        val curveTemp = if (profile.id == "quiet") quietSpikeFilter.update(t, filtered) else {
+            quietSpikeFilter.reset()
+            filtered
+        }
+        var pct = profile.percentAt(curveTemp)
 
         // The Lineage USB zone starts cooling at 43 C even with no cable connected. That makes
         // Quiet audible at idle while CPU/GPU temperatures are below its first curve point.
