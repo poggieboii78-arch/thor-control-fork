@@ -117,7 +117,7 @@ internal class FanController {
             sensorFailure = true
             filtered = 0f
             if (!kernelMode) {
-                if (Sys.write(pwm, "255")) {
+                if (Sys.readInt(pwm) == 255 || Sys.write(pwm, "255")) {
                     lastWritten = 255
                     currentPwm = 255
                 }

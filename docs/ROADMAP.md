@@ -13,7 +13,7 @@ This tracks requested work. Features listed here are plans, not claims about the
 ### 1. Emulator compatibility
 
 - [ ] Test menu matching with ARMSX2, AzaharPlus, Eden Nightly/Duo, and WatermelonDS. All five installed packages are in the existing detector, and the documented Azahar and melonDS frontend contracts were reviewed. Android task URIs were verified for the first four; in-app launches may expose no current game URI. Keep app defaults when no reliable game ID is exposed.
-- [ ] Detect in-emulator game switches where an emulator exposes a reliable active title. Show the detected title clearly so a stale launch URI is visible.
+- [ ] Detect in-emulator game switches where an emulator exposes a reliable active title. The fork.12 test build labels the detected game as a launch title that may be out of date; a reliable current-title interface has not yet been identified.
 
 ### 2. Heat and fan noise
 
@@ -43,7 +43,7 @@ This tracks requested work. Features listed here are plans, not claims about the
 
 ### 12. Cocoon — full Advanced Device Access compatibility
 
-- [ ] Research the complete feature set of Cocoon's Advanced Device Access.
+- [ ] Research the complete Enhanced Device Access feature set. Cocoon's 3.1 announcements and the installed helper were reviewed; see the partial [capability matrix](FIXES_INVESTIGATION.md#cocoon-enhanced-device-access). Other or newer capabilities remain unknown.
 - [ ] Closing applications and displaying application screenshots currently work, but other capabilities may be missing.
 - [ ] Identify all supported, partially supported, broken, and missing features.
 - [ ] Investigate and implement safe compatibility improvements without weakening Android's security protections.
